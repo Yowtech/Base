@@ -4,6 +4,7 @@ import { DEFAULT_CONNECTION_CONFIG, WEBSOCKET_STATES } from '../lib/Defaults/ind
 import { proto } from '../WAProto/index.js'
 import { getBizBinaryNode } from '../lib/WABinary/generic-utils.js'
 import { generateLoginNode } from '../lib/Utils/validate-connection.js'
+import { normalizeMessageContent } from '../lib/Utils/messages.js'
 
 test('cv uses the current client revision in connection defaults', () => {
     assert.deepEqual(DEFAULT_CONNECTION_CONFIG.version, [2, 3000, 1051815529])
@@ -37,4 +38,17 @@ test('cv maps form_message to the business native flow', () => {
         }
     })
     assert.equal(node.attrs.native_flow_name, 'form_message')
+})
+
+test('cv normalizes viewOnceMessageV2Extension content', () => {
+    const inner = {
+        imageMessage: {
+            mimetype: 'image/jpeg',
+            viewOnce: true
+        }
+    }
+    const normalized = normalizeMessageContent({
+        viewOnceMessageV2Extension: { message: inner }
+    })
+    assert.deepEqual(normalized, inner)
 })

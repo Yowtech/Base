@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_publish:
-        description: "Type exactly yowtech@<version>-rv from cv/package.json to publish"
+        description: "Type exactly yowtech@<version>-cv from cv/package.json to publish"
         required: true
         type: string
 
@@ -38,7 +38,7 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs')
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
-          if (pkg.name !== 'yowtech' || !/^\d+\.\d+\.\d+-rv$/.test(pkg.version)) {
+          if (pkg.name !== 'yowtech' || !/^\d+\.\d+\.\d+-cv$/.test(pkg.version)) {
             throw new Error(`Unexpected release target: ${pkg.name}@${pkg.version}`)
           }
           const packageSpec = `${pkg.name}@${pkg.version}`
