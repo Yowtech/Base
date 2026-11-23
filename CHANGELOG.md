@@ -2,6 +2,12 @@
 
 Perubahan penting untuk paket `yowtech` dicatat di sini.
 
+## Unreleased
+
+- Mengabaikan host placeholder `a.whatsapp.net` saat membentuk URL unduhan dari `directPath`; host CDN valid dan opsi `host` eksplisit tetap dipertahankan.
+- Menambahkan entrypoint CommonJS root untuk Node.js 20+, dengan build CJS yang menjaga `libsignal` sebagai dependency eksternal.
+- Memperbaiki fallback bahasa default pada rich-response code block agar kode JavaScript dapat dibuat tanpa mutasi binding `const`.
+
 ## 1.0.7-rv — release version
 
 - Menyelaraskan metadata versi paket dan dokumentasi rilis.

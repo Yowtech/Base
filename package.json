@@ -2,11 +2,22 @@
   "name": "yowtech",
   "version": "1.0.7-cv",
   "description": "Yowtech Baileys fork with optional auth adapters, newsletter helpers, ImagePoll, and experimental rich UI APIs",
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
+  "main": "./lib/cjs/index.cjs",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js",
+      "require": "./lib/cjs/index.cjs"
+    },
+    "./*": "./*"
+  },
   "scripts": {
     "preinstall": "node ./engine-requirements.js",
+    "pretest": "npm run build:cjs",
+    "build:cjs": "node ./scripts/build-cjs.js",
     "test": "node --test test/*.test.js",
     "start": "node index.js",
     "dev": "node --watch index.js"
@@ -51,6 +62,9 @@
     "protobufjs": "^7.5.6",
     "whatsapp-rust-bridge": "0.5.5",
     "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   },
   "peerDependencies": {
     "@napi-rs/image": "~1.12.0",

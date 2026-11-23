@@ -59,6 +59,12 @@ sock.ev.on('messages.upsert', async ({ messages, type }) => {
 })
 ```
 
+Untuk aplikasi CommonJS pada Node.js 20 atau lebih baru, gunakan entrypoint root berikut:
+
+```js
+const { default: makeWASocket, useMultiFileAuthState } = require('yowtech')
+```
+
 API utama mengikuti pola `makeWASocket` Baileys dan mencakup socket/event emitter, pesan, grup/komunitas, media, newsletter, store, WABinary, dan WAProto yang diekspor paket. Lihat deklarasi pada `lib/` dan `WAProto/` untuk tanda tangan lengkap setiap API.
 
 ## In-memory store dan `contacts.getAll`
