@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_publish:
-        description: "Type exactly yowtech@<version>-rv from cv/package.json to publish"
+        description: "Type exactly yowtech@1.0.8-rv to publish the verified GitHub Release tarball"
         required: true
         type: string
 
@@ -19,10 +19,10 @@ jobs:
       id-token: write
 
     steps:
-      - name: Checkout release branch
+      - name: Checkout verified release source
         uses: actions/checkout@v4
         with:
-          ref: cv
+          ref: 07563196e79f3a52e0341fc5b2c2ec3adfc3bb66
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -30,57 +30,83 @@ jobs:
           node-version: 20
           registry-url: https://registry.npmjs.org
 
-      - name: Verify package identity, release version, and confirmation
-        id: package
+      - name: Verify source commit, package identity, and confirmation
         env:
           CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
         run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "07563196e79f3a52e0341fc5b2c2ec3adfc3bb66"
           node - <<'NODE'
           const fs = require('node:fs')
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
-          if (pkg.name !== 'yowtech' || !/^\d+\.\d+\.\d+-rv$/.test(pkg.version)) {
-            throw new Error(`Unexpected release target: ${pkg.name}@${pkg.version}`)
+          const expected = 'yowtech@1.0.8-rv'
+          if (`${pkg.name}@${pkg.version}` !== expected) {
+            throw new Error(`Unexpected source package: ${pkg.name}@${pkg.version}`)
           }
-          const packageSpec = `${pkg.name}@${pkg.version}`
-          if (process.env.CONFIRM_PUBLISH !== packageSpec) {
-            throw new Error(`Confirmation must exactly match ${packageSpec}`)
+          if (process.env.CONFIRM_PUBLISH !== expected) {
+            throw new Error(`Confirmation must exactly match ${expected}`)
           }
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `package_name=${pkg.name}\npackage_version=${pkg.version}\npackage_spec=${packageSpec}\n`)
-          console.log(`Validated ${packageSpec}`)
+          console.log(`Validated ${expected} at ${require('node:child_process').execSync('git rev-parse HEAD').toString().trim()}`)
           NODE
 
-      - name: Install dependencies
-        run: npm install --ignore-scripts --package-lock=false --no-audit --no-fund
+      - name: Install dependencies and run release tests
+        run: |
+          npm install --ignore-scripts --package-lock=false --no-audit --no-fund
+          npm test
 
-      - name: Run tests
-        run: npm test
-
-      - name: Check package contents
-        run: npm pack --dry-run
-
-      - name: Ensure version is not already published
-        env:
-          PACKAGE_NAME: ${{ steps.package.outputs.package_name }}
-          PACKAGE_VERSION: ${{ steps.package.outputs.package_version }}
+      - name: Download and verify immutable release tarball
         run: |
           set -euo pipefail
-          registry_url="https://registry.npmjs.org/${PACKAGE_NAME}/${PACKAGE_VERSION}"
-          http_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$registry_url")"
-          case "$http_status" in
-            200)
-              echo "${PACKAGE_NAME}@${PACKAGE_VERSION} already exists on npm; refusing to publish." >&2
-              exit 1
-              ;;
-            404)
-              echo "${PACKAGE_NAME}@${PACKAGE_VERSION} is not published yet."
-              ;;
-            *)
-              echo "Unexpected npm registry status: HTTP ${http_status}" >&2
-              exit 1
-              ;;
-          esac
+          curl --fail --location --retry 2 \
+            --output yowtech-1.0.8-rv.tgz \
+            https://github.com/Yowtech/Base/releases/download/v1.0.8-rv/yowtech-1.0.8-rv.tgz
+          echo '6671783cbc3a4f964990c75c962a691f50973e14b1a268fb42aa7ae685f11675  yowtech-1.0.8-rv.tgz' | sha256sum --check
+          tar -xOf yowtech-1.0.8-rv.tgz package/package.json | node -e '
+            let input = "";
+            process.stdin.on("data", chunk => input += chunk);
+            process.stdin.on("end", () => {
+              const pkg = JSON.parse(input);
+              if (pkg.name !== "yowtech" || pkg.version !== "1.0.8-rv") {
+                throw new Error(`Unexpected tarball package: ${pkg.name}@${pkg.version}`);
+              }
+              console.log(`Tarball contains ${pkg.name}@${pkg.version}`);
+            });
+          '
 
-      - name: Publish package
-        run: npm publish --access public --provenance
+      - name: Ensure target version is unpublished and record latest tag
+        id: registry
+        run: |
+          set -euo pipefail
+          http_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://registry.npmjs.org/yowtech/1.0.8-rv)"
+          if [ "$http_status" != "404" ]; then
+            echo "Expected yowtech@1.0.8-rv to be unpublished (HTTP 404); got HTTP ${http_status}. Refusing to publish." >&2
+            exit 1
+          fi
+          npm view yowtech dist-tags --json > dist-tags-before.json
+          latest="$(node -e 'const t=require("./dist-tags-before.json"); process.stdout.write(t.latest || "")')"
+          echo "latest=${latest}" >> "$GITHUB_OUTPUT"
+          echo "Target version is unpublished; current latest is ${latest}"
+
+      - name: Publish verified tarball with rv tag
+        run: npm publish ./yowtech-1.0.8-rv.tgz --access public --tag rv --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Verify npm version and dist-tags
+        env:
+          PREVIOUS_LATEST: ${{ steps.registry.outputs.latest }}
+        run: |
+          set -euo pipefail
+          version="$(npm view yowtech@1.0.8-rv version)"
+          test "$version" = "1.0.8-rv"
+          npm view yowtech dist-tags --json > dist-tags-after.json
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const tags = JSON.parse(fs.readFileSync('dist-tags-after.json', 'utf8'))
+          const previousLatest = process.env.PREVIOUS_LATEST
+          if (tags.rv !== '1.0.8-rv') throw new Error(`rv tag points to ${tags.rv}, not 1.0.8-rv`)
+          if ((tags.latest || '') !== previousLatest) {
+            throw new Error(`latest tag changed from ${previousLatest} to ${tags.latest || ''}`)
+          }
+          console.log(`Verified yowtech@1.0.8-rv; rv=${tags.rv}; latest unchanged (${previousLatest})`)
+          NODE
