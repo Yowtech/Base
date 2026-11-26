@@ -4,6 +4,13 @@ Perubahan penting untuk paket `yowtech` dicatat di sini.
 
 ## Unreleased
 
+## 1.0.8-cv — complete version
+
+- Memperbaiki `Curve.verify` agar mengembalikan hasil validasi signature sesungguhnya; signature yang tidak valid kini ditolak.
+- Menghitung domain JID per device agar perangkat hosted tidak mengubah alamat device berikutnya dalam daftar campuran.
+- Memperbaiki retry receipt multi-ID: setiap ID diperiksa sendiri, budget dihitung sekali per ID yang diterima, dan ID yang sudah mencapai batas tidak menghalangi ID lain.
+- Tidak mengubah dependency, default konfigurasi, API publik, atau protokol; seluruh 73 tes lokal lulus.
+
 ## 1.0.8-rv — release version
 
 - Mengabaikan host placeholder `a.whatsapp.net` saat membentuk URL unduhan dari `directPath`; host CDN valid dan opsi `host` eksplisit tetap dipertahankan.
