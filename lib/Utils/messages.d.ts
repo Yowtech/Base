@@ -46,5 +46,18 @@ export interface ImagePollOption { name: string; image: any }
 export interface ImagePollContent { name: string; options: ImagePollOption[]; selectableCount?: number; messageSecret?: Uint8Array }
 export function hashImagePollOption(optionName: string, fileSha256: Uint8Array): string;
 export function generateWAMessageFromImagePoll(jid: string, content: ImagePollContent, relayMessage: (jid: string, message: proto.Message, options: any) => Promise<any>, options: any): Promise<proto.WebMessageInfo>;
+export interface PollVoteMessageContent {
+    pollCreationMessageKey: proto.IMessageKey;
+    pollEncKey: Uint8Array;
+    selectedOptions: string[];
+    pollCreatorJid: string;
+    voterJid: string;
+}
+export function encryptPollVote(vote: proto.Message.IPollVoteMessage, context: {
+    pollCreatorJid: string;
+    pollMsgId: string;
+    pollEncKey: Uint8Array;
+    voterJid: string;
+}): proto.Message.IPollEncValue;
 import { proto } from '../../WAProto/index.js';
 //# sourceMappingURL=messages.d.ts.map

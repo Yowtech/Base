@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
-import { downloadContentFromMessage } from '../lib/Utils/messages-media.js'
+import { createCipheriv, randomBytes } from 'node:crypto'
+import { downloadContentFromMessage, downloadEncryptedContent, toBuffer } from '../lib/Utils/messages-media.js'
 
 const directPath = '/v/t62.15575-24/123_456_n.enc?ccb=11-4&oh=abc&oe=def&_nc_sid=5e03e0'
 
@@ -55,4 +55,40 @@ test('explicit host option takes precedence over the url host', async () => {
     }, { host: 'custom-cdn.whatsapp.net' })
 
     assert.equal(url, `https://custom-cdn.whatsapp.net${directPath}`)
+})
+
+test('downloadEncryptedContent decrypts a completed fetch response', async () => {
+    const plaintext = randomBytes(4096)
+    const cipherKey = randomBytes(32)
+    const iv = randomBytes(16)
+    const cipher = createCipheriv('aes-256-cbc', cipherKey, iv)
+    const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final()])
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async () => new Response(encrypted)
+    try {
+        const stream = await downloadEncryptedContent('https://media.example/file', { cipherKey, iv })
+        assert.deepEqual(await toBuffer(stream), plaintext)
+    }
+    finally {
+        globalThis.fetch = originalFetch
+    }
+})
+
+test('downloadEncryptedContent forwards a source failure to the returned stream', async () => {
+    const cipherKey = randomBytes(32)
+    const iv = randomBytes(16)
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async () => new Response(new ReadableStream({
+        start(controller) {
+            controller.enqueue(randomBytes(64))
+            queueMicrotask(() => controller.error(new Error('simulated media connection drop')))
+        }
+    }))
+    try {
+        const stream = await downloadEncryptedContent('https://media.example/file', { cipherKey, iv })
+        await assert.rejects(toBuffer(stream), Error)
+    }
+    finally {
+        globalThis.fetch = originalFetch
+    }
 })

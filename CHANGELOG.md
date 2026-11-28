@@ -4,6 +4,13 @@ Perubahan penting untuk paket `yowtech` dicatat di sini.
 
 ## Unreleased
 
+## 1.0.9-rv — release version
+
+- Memperbaiki retry 1:1 dan grup agar participant hanya dienkripsi sekali, dengan validasi sesi sebelum enkripsi khusus retry.
+- Meneruskan error stream unduhan media ke stream dekripsi dan menutup kedua sisi pipeline ketika gagal.
+- Menambahkan API opt-in `pollVote`/`encryptPollVote` untuk mengirim atau menarik suara poll dengan enkripsi LID/PN tervalidasi; metadata vote dan atribut retry diselaraskan.
+- Build CommonJS dan 69 tes lokal lulus pada Node.js 22; penerimaan stanza/poll langsung oleh WhatsApp belum diverifikasi.
+
 ## 1.0.8-rv — release version
 
 - Mengabaikan host placeholder `a.whatsapp.net` saat membentuk URL unduhan dari `directPath`; host CDN valid dan opsi `host` eksplisit tetap dipertahankan.
