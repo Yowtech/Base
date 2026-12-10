@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Verify package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const pack = JSON.parse(fs.readFileSync('pack.json', 'utf8'))[0]
+          const paths = pack.files.map(file => file.path)
+          const forbidden = paths.filter(path =>
+            path === 'settings.js' ||
+            path.startsWith('.github/') ||
+            path.startsWith('test/') ||
+            path.startsWith('node_modules/')
+          )
+          if (forbidden.length) throw new Error(`Forbidden package files: ${forbidden.join(', ')}`)
+          for (const required of ['package.json', 'lib/index.js', 'lib/index.d.ts', 'lib/cjs/index.cjs', 'WAProto/index.js']) {
+            if (!paths.includes(required)) throw new Error(`Missing package file: ${required}`)
+          }
+          console.log(`Package ${pack.id}: ${paths.length} files`)
+          NODE
