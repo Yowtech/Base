@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: publish-yowtech
@@ -92,7 +91,7 @@ jobs:
 
       - name: Publish to npm
         if: steps.registry.outputs.published != 'true'
-        run: npm publish --access public --tag rv --provenance
+        run: npm publish --access public --tag rv
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
