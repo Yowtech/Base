@@ -94,7 +94,7 @@ jobs:
         if: steps.registry.outputs.published != 'true'
         run: npm publish --access public --tag rv --provenance
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_SECRET }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Verify npm dist-tag
         env:
