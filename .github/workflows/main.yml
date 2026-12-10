@@ -24,6 +24,7 @@ jobs:
     name: Publish to npm
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,7 +101,7 @@ jobs:
           VERSION: ${{ steps.package.outputs.version }}
         run: |
           for attempt in 1 2 3 4 5 6; do
-            tag="$(npm view yowtech dist-tags.rv 2>/dev/null || true)"
+            tag="$(curl --silent --show-error --max-time 15 https://registry.npmjs.org/-/package/yowtech/dist-tags | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).rv||'')}catch{console.log('')}})" || true)"
             if [ "$tag" = "$VERSION" ]; then
               echo "Verified yowtech@${VERSION} on dist-tag rv"
               exit 0
