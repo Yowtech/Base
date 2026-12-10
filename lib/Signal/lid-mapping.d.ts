@@ -6,7 +6,7 @@ export class LIDMappingStore {
     keys: any;
     pnToLIDFunc: any;
     logger: any;
-    storeLIDPNMappings(pairs: any): Promise<void>;
+    storeLIDPNMappings(pairs: any): Promise<{ pnUser: string; lidUser: string }[]>;
     getLIDForPN(pn: any): Promise<any>;
     getLIDsForPNs(pns: any): Promise<any>;
     _getLIDsForPNsImpl(pns: any): Promise<any[] | null>;

@@ -2,6 +2,12 @@
 
 Perubahan penting untuk paket `yowtech` dicatat di sini.
 
+## 1.0.10-rv
+
+- Force-refresh session LID hanya untuk mapping yang baru/berubah; LID yang sudah dikenal tidak lagi mengganti session aktif pada setiap device-cache miss.
+- Aggregate vote poll kini mendukung `pollCreationMessageV5` dan `pollCreationMessageV6`.
+- Notifikasi grup `w:gp2` mempertahankan `pushName` dari atribut `notify` pada stub/message yang dihasilkan.
+
 ## 1.0.9-rv
 
 - Menyamakan identitas repo/package sebagai Yowtech Baileys dan menghapus metadata bot lama dari package library.
