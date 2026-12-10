@@ -40,8 +40,8 @@ jobs:
           const fs = require('node:fs')
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
           if (pkg.name !== 'yowtech') throw new Error(`Unexpected package name: ${pkg.name}`)
-          if (!/^\d+\.\d+\.\d+-rv$/.test(pkg.version)) throw new Error(`Unexpected rv version: ${pkg.version}`)
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\n`)
+          if (!/^\d+\.\d+\.\d+-(rv|cv)$/.test(pkg.version)) throw new Error(`Unexpected version: ${pkg.version}`)
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\ndist_tag=${pkg.version.endsWith('-cv') ? 'latest' : 'rv'}\n`)
           console.log(`Preparing yowtech@${pkg.version}`)
           NODE
 
@@ -92,21 +92,22 @@ jobs:
 
       - name: Publish to npm
         if: steps.registry.outputs.published != 'true'
-        run: npm publish --access public --tag rv
+        run: npm publish --access public --tag ${{ steps.package.outputs.dist_tag }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Verify npm dist-tag
         env:
           VERSION: ${{ steps.package.outputs.version }}
+          DIST_TAG: ${{ steps.package.outputs.dist_tag }}
         run: |
           for attempt in $(seq 1 18); do
-            tag="$(curl --silent --show-error --max-time 15 https://registry.npmjs.org/-/package/yowtech/dist-tags | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).rv||'')}catch{console.log('')}})" || true)"
+            tag="$(curl --silent --show-error --max-time 15 https://registry.npmjs.org/-/package/yowtech/dist-tags | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s)[process.env.DIST_TAG]||'')}catch{console.log('')}})" || true)"
             if [ "$tag" = "$VERSION" ]; then
-              echo "Verified yowtech@${VERSION} on dist-tag rv"
+              echo "Verified yowtech@${VERSION} on dist-tag ${DIST_TAG}"
               exit 0
             fi
             sleep 10
           done
-          echo "Expected dist-tag rv to point to ${VERSION}" >&2
+          echo "Expected dist-tag ${DIST_TAG} to point to ${VERSION}" >&2
           exit 1
