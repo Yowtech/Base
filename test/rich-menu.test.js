@@ -13,7 +13,7 @@ test('RichMenu serializes widget sections and CTA data using proto bytes', () =>
         footer: { text: 'Dokumentasi', url: 'https://example.com/docs' }
     });
     const decoded = getRich(message);
-    assert.equal(decoded.contextInfo.forwardOrigin, proto.ContextInfo.ForwardOrigin.META_AI);
+    assert.equal(decoded.contextInfo?.forwardOrigin ?? proto.ContextInfo.ForwardOrigin.UNKNOWN, proto.ContextInfo.ForwardOrigin.UNKNOWN);
     const data = JSON.parse(Buffer.from(decoded.unifiedResponse.data).toString('utf8'));
     assert.equal(data.sections[0].view_model.primitive.text, '# Pilih layanan');
     const widget = data.sections[1].view_model.primitive;

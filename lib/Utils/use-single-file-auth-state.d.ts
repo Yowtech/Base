@@ -3,9 +3,11 @@ export function useSingleFileAuthState(fileName: any): Promise<{
         creds: any;
         keys: {
             get: (type: any, ids: any) => {};
-            set: (data: any) => void;
+            set: (data: any) => Promise<void>;
         };
     };
-    saveCreds: () => void;
+    saveCreds: () => Promise<void>;
+    flush: () => Promise<void>;
+    close: () => Promise<void>;
 }>;
 //# sourceMappingURL=use-single-file-auth-state.d.ts.map

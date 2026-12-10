@@ -6,19 +6,16 @@ Fork komunitas berbasis Baileys untuk WhatsApp Web, dengan adapter auth state op
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `1.0.7-rv` (release version; belum complete version)
+## Rilis terbaru: `1.0.9-rv`
 
 Perubahan terbaru:
 
-- Menyelaraskan versi paket dan dokumentasi rilis; tidak ada perubahan API atau perilaku runtime.
-- Rilis `1.0.6-rv` memperbarui sub-platform Windows dari `WIN32` yang sudah retired ke `WIN_HYBRID`.
-- Menambahkan adapter auth state opsional untuk cache-manager dan MongoDB, dengan namespace sesi serta serialisasi buffer/protobuf.
-- Menambahkan `resolveJid`/`resolveJids`, facade pengiriman pesan newsletter, dan polling analytics newsletter.
-- Menambahkan `sock.ws.restart()` yang bounded/concurrency-safe, serta pewarisan timer ephemeral grup yang opt-in (`autoGroupEphemeral: true`).
-- Menambahkan ImagePoll beserta hash opsi gambar dan asosiasi media; poll teks yang sudah ada tidak diubah.
-- Menambahkan builder/send API opt-in untuk Rich WebUI, RichMenu, dan A2UI di atas WAProto Yowtech.
-- Format Rich UI/ImagePoll bergantung dukungan server dan klien WhatsApp; tes lokal memeriksa protobuf dan relay mock, bukan rendering live. Validasi pada staging sebelum produksi.
-- Fitur ditambahkan secara additive, tanpa dependency baru, tanpa mengganti WAProto generated Yowtech, dan tanpa mengubah default `sendMessage` atau transport.
+- Menyamakan identitas repo dan package sebagai Baileys **Yowtech**; metadata bot lama dihapus dari package library.
+- Memperkeras retry pesan, download/upload media, auth state, app-state/history sync, store/event buffer, dan helper Rich/Alya.
+- Menghapus fallback URL donasi serta provenance/signature Meta AI buatan dari helper Rich.
+- `resolveJid` untuk target eksplisit sekarang fail-closed agar tidak salah penerima.
+- CI dan workflow publish membangun serta menguji artefak dari commit yang sama.
+- Format Rich UI/ImagePoll tetap eksperimental dan bergantung dukungan server/klien WhatsApp; validasi pada staging sebelum produksi.
 
 Rincian perubahan tersedia di [CHANGELOG.md](CHANGELOG.md).
 
@@ -31,7 +28,7 @@ Rincian perubahan tersedia di [CHANGELOG.md](CHANGELOG.md).
 ## Instalasi
 
 ```bash
-npm install yowtech
+npm install yowtech@rv
 ```
 
 ## Mulai cepat
@@ -175,7 +172,7 @@ sock.ev.on('alya.call-log', record => {
 
 Pemanggilan `sendStatus({ resolveServerId: true })` menunggu ID server hingga 8 detik secara default; WhatsApp mungkin tidak mengirim ID dalam jangka tersebut.
 
-Lihat [ALYA_PORT.md](ALYA_PORT.md) untuk rincian opsi, contoh tambahan, dan batas validasi.
+Helper Alya bersifat opt-in; gunakan target eksplisit untuk aksi massal dan jangan meneruskan blocklist atau status privat ke chat lain tanpa persetujuan pemilik data.
 
 ## Backport sistem dan helper tambahan
 
@@ -254,7 +251,7 @@ Event ini hanya diterbitkan bila payload MEX memenuhi struktur minimum; payload 
 ## Pengujian
 
 ```bash
-npm install
+npm ci
 npm test
 ```
 

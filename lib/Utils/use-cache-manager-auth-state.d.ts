@@ -11,8 +11,8 @@ export interface CacheManagerAuthState {
 }
 export function makeCacheManagerAuthState(cache: {
     get(key: string): Promise<unknown> | unknown;
-    set(key: string, value: string): Promise<unknown> | unknown;
+    set(key: string, value: string, options?: { ttl?: number }): Promise<unknown> | unknown;
     del(key: string): Promise<unknown> | unknown;
     keys?: () => Promise<string[]> | string[];
     store?: { keys?: () => Promise<string[]> | string[] };
-}, sessionKey: string): Promise<CacheManagerAuthState>;
+}, sessionKey: string, options?: { timeoutMs?: number }): Promise<CacheManagerAuthState>;

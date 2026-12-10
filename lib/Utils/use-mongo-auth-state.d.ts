@@ -14,4 +14,4 @@ export function useMongoAuthState(collection: {
     updateOne(filter: { sessionId: string; key: string }, update: { $set: { value: string } }, options: { upsert: true }): Promise<unknown> | unknown;
     deleteOne(filter: { sessionId: string; key: string }): Promise<unknown> | unknown;
     deleteMany(filter: { sessionId: string }): Promise<unknown> | unknown;
-}, sessionKey?: string): Promise<MongoAuthState>;
+}, sessionKey?: string, options?: { timeoutMs?: number; writeConcern?: unknown; createIndex?: boolean }): Promise<MongoAuthState>;

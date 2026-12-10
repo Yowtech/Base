@@ -7,5 +7,8 @@ export function useSqliteAuthState(opts: any): Promise<{
         };
     };
     saveCreds: () => Promise<void>;
+    clearState: () => Promise<void>;
+    flush: () => Promise<void>;
+    close: () => Promise<void>;
 }>;
 //# sourceMappingURL=use-sqlite-auth-state.d.ts.map

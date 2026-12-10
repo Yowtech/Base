@@ -80,5 +80,5 @@ test('privacy blocklist helper reads native blocklist API then sends a report', 
     installAlyaCompatibility(sock)
     await sock.alya.privacy.sendBlockList({ to: 'owner@s.whatsapp.net' })
     assert.equal(sock.sent[0][0], 'owner@s.whatsapp.net')
-    assert.match(sock.sent[0][1].text, /blocked@s.whatsapp.net/)
+    assert.doesNotMatch(sock.sent[0][1].text, /blocked@s.whatsapp.net/)
 })

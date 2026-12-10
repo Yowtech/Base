@@ -1,10 +1,12 @@
 node_modules/
+lib/cjs/
+*.tgz
+.env
+.env.*
+!.env.example
 auth_info/
 session/
 sessions/
 *.session/
 *.log
-.env
-.env.*
-!.env.example
 .DS_Store

@@ -2,6 +2,19 @@
 
 Perubahan penting untuk paket `yowtech` dicatat di sini.
 
+## 1.0.9-rv
+
+- Menyamakan identitas repo/package sebagai Yowtech Baileys dan menghapus metadata bot lama dari package library.
+- Memperbaiki retry cache agar hanya pesan keluar yang dapat dikirim ulang.
+- Memperkeras media URL/download/upload, verifikasi integritas media, auth state, app-state/history sync, retry, store, event buffer, dan offline queue.
+- Menghapus fallback donasi serta provenance/signature Meta AI buatan dari helper Rich.
+- Membuat `resolveJid` fail-closed untuk target eksplisit dan memperketat helper Alya/Rich/A2UI.
+- Menambahkan CI, build CommonJS yang reproducible dari source repo, pemeriksaan isi tarball, dan workflow publish dari commit aktual.
+
+## 1.0.8-rv
+
+- Rilis package Yowtech sebelumnya pada dist-tag `rv`.
+
 ## 1.0.7-rv — release version
 
 - Menyelaraskan metadata versi paket dan dokumentasi rilis.
@@ -50,4 +63,4 @@ Perubahan penting untuk paket `yowtech` dicatat di sini.
 - Menambahkan helper status, penghapusan status grup, pengiriman blocklist, evaluasi tautan grup secara eksplisit, helper status newsletter, dan normalisasi event call-log.
 - Memperkeras pemeriksaan rilis npm manual.
 
-Lihat [README.md](README.md) untuk panduan penggunaan dan [ALYA_PORT.md](ALYA_PORT.md) untuk catatan kompatibilitas yang lebih rinci.
+Lihat [README.md](README.md) untuk panduan penggunaan.

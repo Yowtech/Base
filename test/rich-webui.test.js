@@ -11,7 +11,7 @@ test('Rich WebUI round-trips through Yowtech protobuf with raw UTF-8 JSON bytes 
     const decoded = richFrom(message);
     assert.equal(decoded.messageType, proto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD);
     assert.equal(decoded.submessages[0].messageType, proto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_TEXT);
-    assert.equal(decoded.contextInfo.forwardOrigin, proto.ContextInfo.ForwardOrigin.META_AI);
+    assert.equal(decoded.contextInfo?.forwardOrigin ?? proto.ContextInfo.ForwardOrigin.UNKNOWN, proto.ContextInfo.ForwardOrigin.UNKNOWN);
     const payload = JSON.parse(Buffer.from(decoded.unifiedResponse.data).toString('utf8'));
     assert.equal(payload.response_id, 'response-fixed');
     assert.equal(payload.sections[0].view_model.primitive.payload, '<h1>Halo 世界</h1>');
