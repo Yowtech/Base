@@ -2,6 +2,10 @@
 
 Perubahan penting untuk paket `yowtech` dicatat di sini.
 
+## 1.1.0-cv
+
+- Bundle adaptasi WhiskeySockets: metadata community `<group><parent/>`, parser USync bot profile, meta node view-once, skip record app-state yang gagal decode, addressing retry ke device LID sendiri, metadata media newsletter (thumbnail/durasi/waveform), dan structured log offline_preview.
+
 ## 1.0.10-rv
 
 - Force-refresh session LID hanya untuk mapping yang baru/berubah; LID yang sudah dikenal tidak lagi mengganti session aktif pada setiap device-cache miss.

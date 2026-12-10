@@ -44,3 +44,34 @@ test('poll aggregate supports V5 and V6 options', () => {
         ]);
     }
 });
+
+import { extractCommunityMetadata } from '../lib/Socket/communities.js';
+import { USyncBotProfileProtocol } from '../lib/WAUSync/Protocols/UsyncBotProfileProtocol.js';
+
+test('community metadata parses group parent shape', () => {
+    const meta = extractCommunityMetadata({
+        tag: 'result', attrs: {}, content: [{
+            tag: 'group', attrs: { id: '120363000000000000', subject: 'Komunitas', creator: '111@s.whatsapp.net', creation: '1700000000' },
+            content: [{ tag: 'parent', attrs: {} }, { tag: 'participant', attrs: { jid: '111@s.whatsapp.net', type: 'superadmin' } }]
+        }]
+    });
+    assert.equal(meta.id, '120363000000000000@g.us');
+    assert.equal(meta.subject, 'Komunitas');
+    assert.equal(meta.isCommunity, true);
+});
+
+test('bot profile parser reads profile direct child and tolerates empty bot node', () => {
+    const protocol = new USyncBotProfileProtocol();
+    assert.equal(protocol.parser({ tag: 'bot', attrs: { jid: '123@bot' }, content: [] }), null);
+    const profile = protocol.parser({
+        tag: 'bot', attrs: { jid: '123@bot' }, content: [{
+            tag: 'profile', attrs: { persona_id: 'p1' }, content: [
+                { tag: 'name', attrs: {}, content: 'Bot' },
+                { tag: 'commands', attrs: {}, content: [] },
+                { tag: 'prompts', attrs: {}, content: [] }
+            ]
+        }]
+    });
+    assert.equal(profile.name, 'Bot');
+    assert.equal(profile.personaId, 'p1');
+});

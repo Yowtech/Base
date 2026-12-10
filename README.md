@@ -6,7 +6,7 @@ Fork komunitas berbasis Baileys untuk WhatsApp Web, dengan adapter auth state op
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `1.0.10-rv`
+## Rilis terbaru: `1.1.0-cv`
 
 Perubahan terbaru:
 
@@ -28,7 +28,7 @@ Rincian perubahan tersedia di [CHANGELOG.md](CHANGELOG.md).
 ## Instalasi
 
 ```bash
-npm install yowtech@rv
+npm install yowtech
 ```
 
 ## Mulai cepat
