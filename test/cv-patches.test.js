@@ -7,7 +7,7 @@ import { generateLoginNode } from '../lib/Utils/validate-connection.js'
 import { normalizeMessageContent } from '../lib/Utils/messages.js'
 
 test('cv uses the current client revision in connection defaults', () => {
-    assert.deepEqual(DEFAULT_CONNECTION_CONFIG.version, [2, 3000, 1051815529])
+    assert.deepEqual(DEFAULT_CONNECTION_CONFIG.version, [2, 3000, 1058247641])
 })
 
 test('cv exposes WebSocket state constants', () => {

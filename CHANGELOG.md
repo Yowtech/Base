@@ -2,6 +2,10 @@
 
 Perubahan penting untuk paket `yowtech` dicatat di sini.
 
+## 1.1.1-cv
+
+- Perbarui versi WhatsApp Web ke 2.3000.1058247641; versi lama ditolak server dengan error 405 saat pairing.
+
 ## 1.1.0-cv
 
 - Bundle adaptasi WhiskeySockets: metadata community `<group><parent/>`, parser USync bot profile, meta node view-once, skip record app-state yang gagal decode, addressing retry ke device LID sendiri, metadata media newsletter (thumbnail/durasi/waveform), dan structured log offline_preview.
