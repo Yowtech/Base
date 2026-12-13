@@ -139,6 +139,7 @@ export namespace TimeMs {
 }
 import { proto } from '../../WAProto/index.js';
 declare const version: number[];
+export { WA_WEB_VERSION } from './version.js';
 import { makeLibSignalRepository } from '../Signal/libsignal.js';
 export {};
 //# sourceMappingURL=index.d.ts.map

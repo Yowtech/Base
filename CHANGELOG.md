@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-rv
+
+- Mulai lini versi 2 dari basis pairing stabil 1.0.8-rv: versi WhatsApp Web 2.3000.1051815529 kini satu sumber (`lib/Defaults/version.js`) untuk Defaults dan fallback `fetchLatestBaileysVersion`/`fetchLatestWaWebVersion`, menutup akar 405 pairing akibat fallback basi, dengan regression test kesamaan versi.
+- Retry receipt melaporkan kode error dekripsi asli (bukan hardcode `0`) dan tidak lagi mengirim NACK 500 setelah retry receipt.
+- `makeKeyedMutex` mendapat `exclusive()` aditif untuk drain semua key saat shutdown.
+
 Perubahan penting untuk paket `yowtech` dicatat di sini.
 
 ## 1.1.2-cv
