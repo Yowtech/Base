@@ -40,8 +40,8 @@ jobs:
           const fs = require('node:fs')
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
           if (pkg.name !== 'yowtech') throw new Error(`Unexpected package name: ${pkg.name}`)
-          if (!/^\d+\.\d+\.\d+-(rv|cv)$/.test(pkg.version)) throw new Error(`Unexpected version: ${pkg.version}`)
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\ndist_tag=${pkg.version.endsWith('-cv') ? 'latest' : 'rv'}\n`)
+          if (!/^\d+\.\d+\.\d+-(rv|mv|cv)$/.test(pkg.version)) throw new Error(`Unexpected version: ${pkg.version}`)
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\ndist_tag=${pkg.version.endsWith('-cv') ? 'latest' : pkg.version.endsWith('-mv') ? 'mv' : 'rv'}\n`)
           console.log(`Preparing yowtech@${pkg.version}`)
           NODE
 
