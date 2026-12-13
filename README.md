@@ -6,7 +6,7 @@ Library klien WhatsApp Web milik Yowtech, dengan adapter auth state opsional, he
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `2.0.0-rv`
+## Rilis terbaru: `2.0.0-mv`
 
 Perubahan terbaru:
 

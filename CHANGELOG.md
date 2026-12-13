@@ -1,6 +1,8 @@
 # Changelog
 
-## Belum dirilis
+## 2.0.0-mv
+
+- Ekspor publik baru `readViewOnce(sock, quotedMsg, { store })` dan `unwrapViewOnceMessage`: membaca media/teks View Once dari salinan store/cache yang paling lengkap, dengan satu kali media-retry (re-upload) bila URL CDN hilang atau 404/410, batas ukuran, dan error beralasan (`data.reason`). `assertMediaContent` kini mengenal `ptvMessage` agar media-retry PTV tidak gagal.
 
 - Identitas fork dibersihkan jadi mark Yowtech sendiri: namespace API lama diganti `sock.yowtech` (status/grup/privasi/newsletter/tautan plus plugin/middleware/hooks/router dalam satu namespace), event `yowtech.call-log`, opsi config `yowtechCompat`, ekspor `YowtechPluginManager`, dan `Browsers.yowtech`. Ini perubahan breaking untuk pemakai namespace lama; atribusi lisensi upstream di LICENSE tetap dipertahankan dan copyright Yowtech ditambahkan.
 
