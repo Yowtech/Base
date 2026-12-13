@@ -1,17 +1,18 @@
-# Yowtech Baileys
+# Yowtech
 
-Fork komunitas berbasis Baileys untuk WhatsApp Web, dengan adapter auth state opsional, helper newsletter/JID, API kompatibilitas Alya-js, ImagePoll, dan builder Rich UI eksperimental. Ini bukan SDK resmi WhatsApp/Meta dan tidak berafiliasi dengan WhatsApp atau Meta.
+Library klien WhatsApp Web milik Yowtech, dengan adapter auth state opsional, helper newsletter/JID, namespace API `sock.yowtech`, ImagePoll, dan builder Rich UI eksperimental. Ini bukan SDK resmi WhatsApp/Meta dan tidak berafiliasi dengan WhatsApp atau Meta.
 
 [![npm version](https://img.shields.io/npm/v/yowtech)](https://www.npmjs.com/package/yowtech)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `1.1.0-cv`
+## Rilis terbaru: `2.0.0-rv`
 
 Perubahan terbaru:
 
-- Menyamakan identitas repo dan package sebagai Baileys **Yowtech**; metadata bot lama dihapus dari package library.
-- Memperkeras retry pesan, download/upload media, auth state, app-state/history sync, store/event buffer, dan helper Rich/Alya.
+- Lini versi 2 dari basis pairing stabil 1.0.8-rv; versi WhatsApp Web satu sumber, menutup akar 405 pairing akibat fallback basi.
+- Identitas package, namespace API (`sock.yowtech`), dan browser profile memakai mark **Yowtech** sendiri.
+- Memperkeras retry pesan, download/upload media, auth state, app-state/history sync, store/event buffer, dan helper Rich/Yowtech.
 - Menghapus fallback URL donasi serta provenance/signature Meta AI buatan dari helper Rich.
 - `resolveJid` untuk target eksplisit sekarang fail-closed agar tidak salah penerima.
 - CI dan workflow publish membangun serta menguji artefak dari commit yang sama.
@@ -81,9 +82,9 @@ const firstHundred = await store.contacts.getAll(100)
 
 `limit` boleh tidak diberikan. Jika diberikan, nilainya harus bilangan bulat positif yang aman (`Number.isSafeInteger`). Nilai `0`, negatif, desimal, `NaN`, dan tak hingga akan ditolak. Fungsi ini hanya mengembalikan kontak yang saat itu ada di in-memory store; ia tidak meminta daftar kontak baru dari server. Seperti store Baileys in-memory lainnya, data di dalamnya tidak persisten kecuali aplikasi menyimpan dan memulihkannya sendiri.
 
-## API tambahan kompatibilitas Alya-js
+## API tambahan `sock.yowtech`
 
-Setiap socket hasil `makeWASocket()` memperoleh namespace additive `sock.alya`. Perubahan ini tidak menghapus API Baileys yang sudah ada.
+Setiap socket hasil `makeWASocket()` memperoleh namespace additive `sock.yowtech` (status, grup, privasi, newsletter, tautan, plugin, middleware, hooks, router).
 
 ### `noSelfSync`
 
@@ -100,23 +101,23 @@ Tanpa opsi ini perilaku sebelumnya dipertahankan. Opsi diteruskan melalui jalur 
 ### Status
 
 ```js
-const entries = sock.alya.status.list({
+const entries = sock.yowtech.status.list({
   owner: ownerJid,
   kinds: ['image', 'video'],
   limit: 20
 })
 
-await sock.alya.status.like({ statusId, owner: ownerJid })
-await sock.alya.status.react({ statusId, owner: ownerJid, emoji: '🔥' })
+await sock.yowtech.status.like({ statusId, owner: ownerJid })
+await sock.yowtech.status.react({ statusId, owner: ownerJid, emoji: '🔥' })
 
-const result = await sock.alya.status.apply({
+const result = await sock.yowtech.status.apply({
   targets: [ownerJid],
   action: 'react',
   emoji: '💜',
   intervalMs: 500
 })
 
-const downloaded = await sock.alya.status.download({
+const downloaded = await sock.yowtech.status.download({
   chatJid: 'status@broadcast',
   kinds: ['image'],
   limit: 10
@@ -128,14 +129,14 @@ Cache status media bersifat in-memory, default maksimum 1.000 entri selama 24 ja
 ### Status grup dan blocklist
 
 ```js
-await sock.alya.group.deleteStatus({
+await sock.yowtech.group.deleteStatus({
   groupJid,
   messageId,
   participant: authorJid,
   options: { noSelfSync: true }
 })
 
-await sock.alya.privacy.sendBlockList({
+await sock.yowtech.privacy.sendBlockList({
   to: destinationJid,
   title: 'Blocked contacts'
 })
@@ -148,7 +149,7 @@ WhatsApp tetap menerapkan izin admin grup saat status grup dihapus.
 Helper ini **tidak** memasang moderasi otomatis. Panggil secara eksplisit dari handler aplikasi jika memang dikehendaki:
 
 ```js
-const result = await sock.alya.links.evaluateGroupLink(message, {
+const result = await sock.yowtech.links.evaluateGroupLink(message, {
   kinds: [
     'tiktok', 'instagram', 'facebook', 'whatsapp_channel',
     'whatsapp_group_invite', 'telegram', 'generic'
@@ -162,17 +163,17 @@ Admin/pemilik grup diizinkan secara default. Perilaku dapat disesuaikan lewat `i
 
 ### Newsletter status dan call-log
 
-Socket menyediakan metode newsletter native seperti `newsletterSendStatus`, `newsletterReactStatus`, `newsletterRevokeStatus`, dan `newsletterFetchStatuses`; `sock.alya.newsletter` menambahkan helper untuk unggah media dan pola akses yang konsisten.
+Socket menyediakan metode newsletter native seperti `newsletterSendStatus`, `newsletterReactStatus`, `newsletterRevokeStatus`, dan `newsletterFetchStatuses`; `sock.yowtech.newsletter` menambahkan helper untuk unggah media dan pola akses yang konsisten.
 
 ```js
-sock.ev.on('alya.call-log', record => {
+sock.ev.on('yowtech.call-log', record => {
   console.log(record.callId, record.result, record.duration)
 })
 ```
 
 Pemanggilan `sendStatus({ resolveServerId: true })` menunggu ID server hingga 8 detik secara default; WhatsApp mungkin tidak mengirim ID dalam jangka tersebut.
 
-Helper Alya bersifat opt-in; gunakan target eksplisit untuk aksi massal dan jangan meneruskan blocklist atau status privat ke chat lain tanpa persetujuan pemilik data.
+Helper `sock.yowtech` bersifat opt-in; gunakan target eksplisit untuk aksi massal dan jangan meneruskan blocklist atau status privat ke chat lain tanpa persetujuan pemilik data.
 
 ## Backport sistem dan helper tambahan
 

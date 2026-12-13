@@ -31,7 +31,7 @@ export * from "./resolve-jid.js";
 export * from "./rich-webui.js";
 export * from "./rich-menu.js";
 export * from "./a2ui.js";
-export { PluginManager as EnchantedPluginManager, MiddlewareManager, enhanceSocket } from "./enchanted-utils.js";
+export { PluginManager as YowtechPluginManager, MiddlewareManager, enhanceSocket } from "./yowtech-utils.js";
 export * from "./reliability.js";
 export * from "./advanced.js";
 export * from "./message-pipeline.js";

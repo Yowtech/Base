@@ -1,5 +1,9 @@
 # Changelog
 
+## Belum dirilis
+
+- Identitas fork dibersihkan jadi mark Yowtech sendiri: namespace API lama diganti `sock.yowtech` (status/grup/privasi/newsletter/tautan plus plugin/middleware/hooks/router dalam satu namespace), event `yowtech.call-log`, opsi config `yowtechCompat`, ekspor `YowtechPluginManager`, dan `Browsers.yowtech`. Ini perubahan breaking untuk pemakai namespace lama; atribusi lisensi upstream di LICENSE tetap dipertahankan dan copyright Yowtech ditambahkan.
+
 ## 2.0.0-rv
 
 - Mulai lini versi 2 dari basis pairing stabil 1.0.8-rv: versi WhatsApp Web 2.3000.1051815529 kini satu sumber (`lib/Defaults/version.js`) untuk Defaults dan fallback `fetchLatestBaileysVersion`/`fetchLatestWaWebVersion`, menutup akar 405 pairing akibat fallback basi, dengan regression test kesamaan versi.
@@ -32,7 +36,7 @@ Perubahan penting untuk paket `yowtech` dicatat di sini.
 - Memperbaiki retry cache agar hanya pesan keluar yang dapat dikirim ulang.
 - Memperkeras media URL/download/upload, verifikasi integritas media, auth state, app-state/history sync, retry, store, event buffer, dan offline queue.
 - Menghapus fallback donasi serta provenance/signature Meta AI buatan dari helper Rich.
-- Membuat `resolveJid` fail-closed untuk target eksplisit dan memperketat helper Alya/Rich/A2UI.
+- Membuat `resolveJid` fail-closed untuk target eksplisit dan memperketat helper Yowtech/Rich/A2UI.
 - Menambahkan CI, build CommonJS yang reproducible dari source repo, pemeriksaan isi tarball, dan workflow publish dari commit aktual.
 
 ## 1.0.8-rv
@@ -75,14 +79,14 @@ Perubahan penting untuk paket `yowtech` dicatat di sini.
 
 - Menambahkan `store.contacts.getAll(limit?)` pada in-memory store. API ini mengembalikan snapshot array kontak; `limit` harus bilangan bulat positif yang aman. Nilai invalid ditolak dengan error `invalid query limit`.
 - Menjaga kompatibilitas lama: kontak tetap dapat diakses melalui `store.contacts[jid]`; metode `getAll` non-enumerable sehingga tidak masuk ke `Object.keys()` atau serialisasi store.
-- Menyegarkan dokumentasi paket dan API kompatibilitas Alya-js, termasuk batasan yang belum diuji pada akun WhatsApp langsung.
+- Menyegarkan dokumentasi paket dan API kompatibilitas Yowtech, termasuk batasan yang belum diuji pada akun WhatsApp langsung.
 - Membersihkan placeholder satu huruf dan arsip ZIP lama yang tidak digunakan dari repo/paket.
 - Pembaruan `getAll` merupakan adaptasi kecil, target-native, yang terinspirasi dari API store ZapO-js. Kode ZapO, transport, protokol, dan paket-paketnya tidak digabungkan atau dijadikan dependency.
 - Tidak mengubah protokol, identitas client jaringan, autentikasi, atau fingerprint koneksi.
 
 ## 1.0.2-rv
 
-- Menambahkan permukaan kompatibilitas Alya-js yang bersifat additive melalui `sock.alya`.
+- Menambahkan permukaan kompatibilitas Yowtech yang bersifat additive melalui `sock.yowtech`.
 - Mendukung opsi `noSelfSync` untuk pengiriman pesan, termasuk jalur album/retry.
 - Menambahkan helper status, penghapusan status grup, pengiriman blocklist, evaluasi tautan grup secara eksplisit, helper status newsletter, dan normalisasi event call-log.
 - Memperkeras pemeriksaan rilis npm manual.
