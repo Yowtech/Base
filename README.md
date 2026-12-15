@@ -6,7 +6,7 @@ Library klien WhatsApp Web milik Yowtech, dengan adapter auth state opsional, he
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `2.1.0-rv` (dist-tag `rv`; `latest` tetap `2.0.0-cv`)
+## Rilis terbaru: `2.1.0-mv` (dist-tag `mv`; `latest` tetap `2.0.0-cv`)
 
 Perubahan terbaru:
 
@@ -266,6 +266,20 @@ const calls = createCallManager(sock)
 const link = await calls.createCallLink('audio') // { token, url }
 const call = await calls.joinCallLink(link.url)   // bot masuk room
 await call.setMuted(true)
+```
+
+Untuk meneliti signaling panggilan (mis. stanza saat chat audio grup
+dibuat dari HP, yang tidak pernah lewat pesan chat), aktifkan logger stanza
+panggilan opt-in. Logger ini hanya mengamati: tidak mengambil alih ack dan
+tidak mengubah handler mesin VoIP. Payload binary dan atribut token/key
+disensor secara bawaan.
+
+```js
+const sock = makeWASocket({ callStanzaLogger: true })
+// atau kapan saja: sock.setCallStanzaLogger({ sink: entry => console.log(entry.xml) })
+// ... buat chat audio dari HP ...
+console.log(sock.getCallStanzaLog().map(e => e.xml).join('\n\n'))
+sock.setCallStanzaLogger(false)
 ```
 
 Media relay berjalan di atas UDP keluar; panel/hosting yang memblokir UDP akan

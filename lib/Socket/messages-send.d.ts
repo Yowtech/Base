@@ -36,7 +36,7 @@ export function makeMessagesSocket(config: any): {
     }>;
     fetchPrivacySettings: (force?: boolean) => Promise<any>;
     sendPeerDataOperationMessage: (pdoMessage: any) => Promise<any>;
-    createParticipantNodes: (recipientJids: any, message: any, extraAttrs: any, dsmMessage: any) => Promise<{
+    createParticipantNodes: (recipientJids: any, message: any, extraAttrs: any, dsmMessage: any, optional?: boolean) => Promise<{
         nodes: any[];
         shouldIncludeDeviceIdentity: boolean;
     }>;

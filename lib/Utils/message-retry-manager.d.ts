@@ -57,7 +57,9 @@ export class MessageRetryManager {
     /**
      * Mark retry as successful
      */
-    markRetrySuccess(messageId: any): void;
+    markRetrySuccess(messageId: any, destination?: string): void;
+    deleteRecentMessage(destination: string, id: string): void;
+    restoreRetryCount(messageId: any, count: number): number;
     /**
      * Mark retry as failed
      */
