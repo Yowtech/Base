@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0-rv
+
+- Panggilan suara/video dan room kini bawaan fork lewat subpath `yowtech/voip` (`createCallManager(sock)`: buat call link lalu join, join call link yang ada, group call, jawab panggilan), tanpa perlu memasang `baileys-voip` atau alias `overrides` di proyek pemakai. Mesinnya WASM whatsapp-rust yang diadaptasi dari `baileys-voip` 0.1.2 (MIT, atribusi di `lib/Voip/NOTICE.md`), dimuat malas saat manager dibuat; `node-datachannel` (MPL-2.0) menjadi `optionalDependencies` agar jalur media relay ikut terpasang otomatis bersama Yowtech dan kegagalan platformnya tidak menggagalkan instalasi. Mesin WASM disimpan sebagai teks base64 ter-gzip (`lib/Voip/pkg/yowtech_voip_bg.wasm.gz.b64.*`) dan di-decode saat runtime, sehingga repo tetap teks dan tidak ada file biner yang perlu diunduh terpisah. Ukuran paket naik sekitar 4,3 MB (WASM) dan instalasi bertambah binary platform `node-datachannel` sekitar 9–13 MB di disk. Media relay tetap butuh UDP keluar dari host/panel.
+
 ## 2.0.0-cv
 
 - Dukungan host untuk plugin panggilan `baileys-voip` (bot join room audio/video): ekspor publik `readTcToken`/`issueTcTokenIfNeeded`, `sock.getStatus()`, dan `sock.setCallStanzaHandler(handler)` (handler melihat stanza `<call>` sebelum diparse dan dapat mengambil alih ack dengan `{ ack: 'handled' }`; kegagalan handler jatuh ke ack generik). Aditif, tanpa perubahan perilaku bila handler tidak dipasang.

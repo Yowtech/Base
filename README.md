@@ -6,7 +6,7 @@ Library klien WhatsApp Web milik Yowtech, dengan adapter auth state opsional, he
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `2.0.0-cv`
+## Rilis terbaru: `2.1.0-rv` (dist-tag `rv`; `latest` tetap `2.0.0-cv`)
 
 Perubahan terbaru:
 
@@ -249,6 +249,31 @@ sock.ev.on('community-owner.update', update => console.log(update))
 
 Event ini hanya diterbitkan bila payload MEX memenuhi struktur minimum; payload yang hilang atau malformed diabaikan dengan warning. Format MEX tidak terdokumentasi dan dapat berubah, jadi jangan menjadikannya satu-satunya sumber data otorisasi atau audit.
 
+## Panggilan suara/video dan room (`yowtech/voip`)
+
+Bot dapat membuat dan masuk room chat audio/video, memulai group call, dan
+menjawab panggilan, tanpa paket tambahan di proyek pemakai: cukup
+`npm install yowtech`. Mesin panggilannya bawaan paket ini (WASM, dimuat malas
+hanya saat manager dibuat), dan `node-datachannel` untuk jalur media relay
+(DTLS/SCTP/WebRTC di atas UDP) dinyatakan sebagai `optionalDependencies`
+sehingga ikut terpasang otomatis; bila platform tidak didukung, instalasi
+Yowtech tetap berhasil dan hanya panggilan yang gagal dengan error jelas.
+
+```js
+import { createCallManager } from 'yowtech/voip'
+
+const calls = createCallManager(sock)
+const link = await calls.createCallLink('audio') // { token, url }
+const call = await calls.joinCallLink(link.url)   // bot masuk room
+await call.setMuted(true)
+```
+
+Media relay berjalan di atas UDP keluar; panel/hosting yang memblokir UDP akan
+gagal di tahap relay walau link room berhasil dibuat. "Voice Chat" grup asli
+WhatsApp (room tanpa dering) tidak dapat dimasuki; yang bisa adalah group call
+biasa dan call link. Provenance dan lisensi mesin panggilan ada di
+`lib/Voip/NOTICE.md`.
+
 ## Pengujian
 
 ```bash
@@ -263,6 +288,8 @@ Tes lokal memverifikasi helper store dan kompatibilitas. Tes tersebut tidak meng
 Paket ini adalah fork komunitas dari `PROTECTION-JAVA/Protection`, yang merupakan turunan ekosistem Baileys. Perubahan fork Yowtech bersifat additive; lihat riwayat Git untuk asal tiap perubahan. MIT notices yang ada di [LICENSE](LICENSE) wajib tetap disertakan. Mengganti badge atau teks branding proyek tidak menghapus hak cipta maupun kewajiban atribusi upstream.
 
 ImagePoll, Rich WebUI, RichMenu UI, dan A2UI pada kandidat ini diadaptasi dengan izin pengguna dari [RennZSync/baileys](https://github.com/RennZSync/baileys), lalu disusun ulang agar memakai WAProto, send pipeline, dan pola API Yowtech.
+
+Dukungan panggilan `yowtech/voip` diadaptasi dari `baileys-voip` (WhiskeySockets, MIT) dengan mesin WASM whatsapp-rust; lihat `lib/Voip/NOTICE.md`.
 
 ZapO-js (`rexxzyid/zapo`) adalah proyek terpisah dengan implementasi, transport, dan model store yang berbeda. Versi ini hanya mengadaptasi kebutuhan kecil `contacts.getAll` ke store Baileys secara lokal; tidak menggunakan source tree ZapO atau dependency-nya. Jangan menganggap paket ini memiliki API atau fitur ZapO yang belum didokumentasikan di sini.
 
