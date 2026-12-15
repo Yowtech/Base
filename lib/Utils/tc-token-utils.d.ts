@@ -27,4 +27,8 @@ export function storeTcTokensFromIqResult({ result, fallbackJid, keys, getLIDFor
 }): Promise<void>;
 /** Sentinel key under `tctoken` store holding a JSON array of tracked storage JIDs for cross-session pruning. */
 export const TC_TOKEN_INDEX_KEY: "__index";
+/** Read the unexpired trusted-contact token for a peer in its storage namespace. */
+export function readTcToken(sock: any, jid: string, logger?: any): Promise<Uint8Array | undefined>;
+/** Issue a trusted-contact token if the peer is eligible and the token is due. */
+export function issueTcTokenIfNeeded(sock: any, jid: string, logger?: any): Promise<void>;
 //# sourceMappingURL=tc-token-utils.d.ts.map

@@ -55,6 +55,7 @@ export function makeSocket(config: any): {
         enforcementType: any;
     }>;
     fetchNewChatMessageCap: () => Promise<any>;
+    getStatus: () => 'connecting' | 'open' | 'closed';
 };
 import { WebSocketClient } from './Client/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';

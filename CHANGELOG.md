@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-cv
+
+- Dukungan host untuk plugin panggilan `baileys-voip` (bot join room audio/video): ekspor publik `readTcToken`/`issueTcTokenIfNeeded`, `sock.getStatus()`, dan `sock.setCallStanzaHandler(handler)` (handler melihat stanza `<call>` sebelum diparse dan dapat mengambil alih ack dengan `{ ack: 'handled' }`; kegagalan handler jatuh ke ack generik). Aditif, tanpa perubahan perilaku bila handler tidak dipasang.
+- Stiker animasi terdeteksi otomatis: stiker tunggal WebP beranimasi kini dikirim dengan `isAnimated: true` tanpa perlu diset manual (nilai eksplisit dari pemanggil tetap dihormati), termasuk hasil konversi di sticker pack.
+- Dependency `music-metadata` dibuang agar paket lebih ringan. Durasi audio (`seconds`) kini dihitung lewat peer opsional `audio-decode` yang sudah dipakai untuk waveform; tanpa peer itu audio tetap terkirim, hanya tanpa durasi otomatis. Stiker audio tidak terpengaruh.
+
 ## 2.0.0-mv
 
 - Ekspor publik baru `readViewOnce(sock, quotedMsg, { store })` dan `unwrapViewOnceMessage`: membaca media/teks View Once dari salinan store/cache yang paling lengkap, dengan satu kali media-retry (re-upload) bila URL CDN hilang atau 404/410, batas ukuran, dan error beralasan (`data.reason`). `assertMediaContent` kini mengenal `ptvMessage` agar media-retry PTV tidak gagal.
