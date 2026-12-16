@@ -52,7 +52,7 @@ export function makeMessagesRecvSocket(config: any): {
         shouldIncludeDeviceIdentity: boolean;
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
-    updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
+    updateMemberLabel: (jid: any, memberLabel: any, options?: any) => Promise<any>;
     updateMediaMessage: (message: any) => Promise<any>;
     sendMessage: (jid: any, content: any, options?: { noSelfSync?: boolean; [key: string]: any }) => Promise<proto.WebMessageInfo | undefined>;
     executeWMexQuery: (variables: any, queryId: any, dataPath: any) => Promise<any>;

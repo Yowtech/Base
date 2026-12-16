@@ -245,7 +245,7 @@ declare function makeWASocket(config: any): {
         shouldIncludeDeviceIdentity: boolean;
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
-    updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
+    updateMemberLabel: (jid: any, memberLabel: any, options?: any) => Promise<any>;
     updateMediaMessage: (message: any) => Promise<any>;
     sendImagePoll: (jid: string, content: import("../Utils/messages.js").ImagePollContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo>;
     sendInlineWebUI: (jid: string, html: string, title?: string, options?: import("../Utils/rich-webui.js").SendInlineWebUIOptions) => Promise<{ messageId: string; message: import("../index.js").proto.Message }>;

@@ -42,7 +42,7 @@ export function makeMessagesSocket(config: any): {
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     messageRetryManager: MessageRetryManager | null;
-    updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
+    updateMemberLabel: (jid: any, memberLabel: any, options?: any) => Promise<any>;
     updateMediaMessage: (message: any) => Promise<any>;
     sendImagePoll: (jid: string, content: import("../Utils/messages.js").ImagePollContent, options?: any) => Promise<proto.WebMessageInfo>;
     sendInlineWebUI: (jid: string, html: string, title?: string, options?: import("../Utils/rich-webui.js").SendInlineWebUIOptions) => Promise<{ messageId: string; message: proto.Message }>;
