@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0-cv
+
+- Member label: `showAdminBadge` kini ada di proto Yowtech (`MemberLabel` field 3, bool, mengikuti proto WhatsApp upstream), jadi label anggota grup bisa menampilkan badge admin beneran dan field itu tidak lagi dibuang saat encode.
+- Member label API: `sock.updateMemberLabel()` menerima opsi `showAdminBadge` (opsi objek, boolean, atau bentuk objek label) tanpa mematahkan pemanggilan lama; label kosong kini dikirim sebagai `tag_reason: user_delete` agar penghapusan label dikenali server.
+
 ## 2.1.0-mv
 
 - Bundle P1 socket/receipt (adaptasi WhiskeySockets #3137/#3146/#3088/#3143/#3140/#3145/#3128/#3129): parameter routing `ED` kini benar-benar terkirim, hanya ke endpoint default `wss://web.whatsapp.com/ws/chat` dan tanpa memutasi URL pemanggil (sebelumnya kondisi protokol tidak pernah cocok sehingga ED tidak pernah terkirim); ping keep-alive yang gagal terkirim atau tidak dijawab menutup koneksi sebagai `connectionLost` walau frame lain masih masuk, balasan error tetap dianggap hidup; update kredensial tanpa nama tidak lagi mengirim `<presence/>` kosong yang membuat akun tampak online; kegagalan delivery receipt tidak lagi menelan pesan yang sudah terdekripsi (ack biasa lalu pesan tetap di-emit, receipt `hist_sync` gagal hanya di-log); receipt `sender` 1:1 kini dialamatkan ke device pengirim untuk PN/LID/hosted dengan `recipient` ternormalisasi; `shouldIgnoreJid` menilai pesan dari device sendiri berdasarkan penerimanya (pesan `peer` tidak pernah di-ignore) sehingga konfigurasi ignore/allowlist tidak membuang PDO recovery dan DSM/retry; macOS Desktop tidak lagi mengklaim sub-platform DARWIN yang ditutup server dengan 428; display pairing code dinormalisasi ke OS/browser yang dikenal WhatsApp (mis. `Browsers.yowtech` menjadi `Chrome (Mac OS)`), ekspor baru `getPairingCodePlatform`.

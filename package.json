@@ -1,6 +1,6 @@
 {
   "name": "yowtech",
-  "version": "2.1.0-mv",
+  "version": "2.1.0-cv",
   "description": "Yowtech WhatsApp Web client library with optional auth adapters, newsletter helpers, ImagePoll, and experimental rich UI APIs",
   "main": "./lib/cjs/index.cjs",
   "module": "./lib/index.js",
@@ -20,9 +20,9 @@
   },
   "scripts": {
     "build:cjs": "node ./scripts/build-cjs.js",
-    "pretest": "npm run build:cjs",
+    "pretest": "node ./scripts/patch-waproto.js && node ./scripts/build-cjs.js",
     "test": "node --test test/*.test.js",
-    "prepack": "npm run build:cjs"
+    "prepack": "node ./scripts/patch-waproto.js && node ./scripts/build-cjs.js"
   },
   "engines": {
     "node": ">=20.0.0"
