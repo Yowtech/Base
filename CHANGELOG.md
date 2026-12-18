@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0-rv
+
+- WABinary decode: `readInt` kini unsigned, jadi panjang `BINARY_32` besar memicu end-of-stream dan kursor tidak mundur; stanza rusak/berbahaya tidak lagi lolos sebagai panjang negatif.
+- Relay peer: pesan `category=peer` tidak lagi dibungkus `deviceSentMessage`, sesuai perilaku WhatsApp Web untuk pesan peer/AppState.
+- Relay LID: kirim langsung ke LID remote tanpa device tujuan terenkripsi kini gagal Boom 422, bukan sukses palsu tanpa penerima.
+
 ## 2.1.0-cv
 
 - Member label: `showAdminBadge` kini ada di proto Yowtech (`MemberLabel` field 3, bool, mengikuti proto WhatsApp upstream), jadi label anggota grup bisa menampilkan badge admin beneran dan field itu tidak lagi dibuang saat encode.
