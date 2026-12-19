@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1-mv
+
+- VoIP relay transport: opsi eksperimental opt-in `relayTransport: 'udp' | 'tcp' | 'auto'` pada `createCallManager(sock, { relayTransport })`; `auto` mencoba UDP dulu lalu retry sekali lewat ICE-TCP (`enableIceTcp` + kandidat remote TCP passive ke port relay yang sama) untuk host/panel yang memblokir UDP keluar. Default tetap UDP; belum terverifikasi apakah relay WhatsApp menerima ICE-TCP, jadi ini jalur uji panel, bukan jaminan media tersambung.
+- Isi 2.2.1-rv ikut terbawa: migrasi gap aman WhiskeySockets/Elaina/chaeulso/ntzck (TOKEN_MAP, JID lossless, registration ID 14 bit, poll hash, reporting token, sender device, status ack, chat theme, BloksWidget, album, InteractiveBuilder, dual ESM/CJS).
+
 ## 2.2.1-rv
 
 - WABinary TOKEN_MAP: map token kini tanpa prototype dan lookup dijaga, jadi string `constructor`/`toString` tidak lagi rusak saat encode.

@@ -1,6 +1,6 @@
 {
   "name": "yowtech",
-  "version": "2.2.1-rv",
+  "version": "2.2.1-mv",
   "description": "Yowtech WhatsApp Web client library with optional auth adapters, newsletter helpers, ImagePoll, and experimental rich UI APIs",
   "main": "./lib/cjs/index.cjs",
   "module": "./lib/index.js",
