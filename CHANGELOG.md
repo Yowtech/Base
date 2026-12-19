@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- WABinary TOKEN_MAP: map token kini tanpa prototype dan lookup dijaga, jadi string `constructor`/`toString` tidak lagi rusak saat encode.
+- WABinary JID: string hanya di-encode sebagai JID bila lossless; alamat mirip JID yang akan berubah kini dikirim apa adanya.
+- Registration ID: ID registrasi baru memakai penuh 14 bit, bukan hanya satu byte.
+- Poll: hash opsi polling memakai base64, jadi vote dari bytes proto tidak lagi jatuh ke Unknown.
+- Reporting token: pesan terbungkus/edited mempertahankan isi dalamnya, varint 64-bit aman, dan input rusak ditolak tanpa bypass batas.
+- Sender device: device pengirim dikecualikan dari distribusi sender-key grup/status dan cache device dipisah per akun PN/LID.
+- Status ack: stanza status masuk di-ack, ack ganda didedupe, dan stream error ack 500 diperlakukan sebagai koneksi tertutup 428 agar bisa reconnect.
+
+- Chat theme: `sock.setChatTheme(jid, theme)` / `sock.clearChatTheme(jid)` (plus ekspor `buildChatThemeSetting`/`buildChatThemeMessage`/`setChatTheme`/`clearChatTheme` dan content key `{ chatTheme }`) memakai proto yang sudah ada (`ProtocolMessage` tipe `CHAT_THEME_SETTING` 34 + `ChatThemeSetting`): preset `colorSchemeId`, wallpaper `stock`/`default`/`solid`/`custom`, dan `clear`. Id preset/stock adalah id opak dari pemanggil, tidak dibuat-buat.
+- BloksWidget: content key `{ bloksWidget, text?, footer?, nativeFlow? }` dan `buildBloksWidget(input)` (string data, object data, widget eksplisit, atau builder A2UI) menormalisasi ke `InteractiveMessage.bloksWidget` field 8, termasuk di samping tombol nativeFlow/carousel, dengan node biz yang sesuai.
+- Album: `validateAlbumContent(album)` memvalidasi semua item (tepat satu image/video, 2-30 media) sebelum parent `albumMessage` di-relay, jadi item tidak valid tidak meninggalkan album setengah terkirim.
+- InteractiveBuilder: builder fluent ramping (`body`/`quickReply`/`urlButton`/`copyButton`/`callButton`/`carousel`/`bloks`/`aiRich`) di atas content key lokal yang sudah ada; `build()` menghasilkan content biasa untuk `sendMessage`, tanpa mengubah `MessageBuilder`.
+- Perbaikan kecil: content nativeFlow/carousel tanpa text/media tidak lagi gagal `Invalid media type`, dan header media kartu carousel tidak lagi hilang saat kartu memakai `text`.
+
 ## 2.2.0-rv
 
 - WABinary decode: `readInt` kini unsigned, jadi panjang `BINARY_32` besar memicu end-of-stream dan kursor tidak mundur; stanza rusak/berbahaya tidak lagi lolos sebagai panjang negatif.

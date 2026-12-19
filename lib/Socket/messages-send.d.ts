@@ -43,6 +43,8 @@ export function makeMessagesSocket(config: any): {
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     messageRetryManager: MessageRetryManager | null;
     updateMemberLabel: (jid: any, memberLabel: any, options?: any) => Promise<any>;
+    setChatTheme: (jid: string, theme: import("../Utils/chat-theme.js").ChatThemeInput, options?: import("../Utils/chat-theme.js").ChatThemeOptions) => Promise<any>;
+    clearChatTheme: (jid: string, options?: import("../Utils/chat-theme.js").ChatThemeOptions) => Promise<any>;
     updateMediaMessage: (message: any) => Promise<any>;
     sendImagePoll: (jid: string, content: import("../Utils/messages.js").ImagePollContent, options?: any) => Promise<proto.WebMessageInfo>;
     sendInlineWebUI: (jid: string, html: string, title?: string, options?: import("../Utils/rich-webui.js").SendInlineWebUIOptions) => Promise<{ messageId: string; message: proto.Message }>;

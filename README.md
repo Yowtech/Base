@@ -384,3 +384,29 @@ await sock.sendA2UI(jid, { a2ui: ui, bodyText: 'Konten A2UI' })
 ```
 
 Builder dapat digunakan terpisah melalui `sendA2UIWidget(client, jid, options)`. Tes lokal memastikan protobuf dapat di-encode/decode dan relay memakai socket Yowtech; tes tersebut tidak menguji penerimaan WhatsApp atau tampilan pada klien tertentu.
+
+### Chat theme, BloksWidget, InteractiveBuilder
+
+```js
+import { InteractiveBuilder } from 'yowtech'
+
+// Tema chat (preset/stock/default/clear) lewat proto CHAT_THEME_SETTING
+await sock.setChatTheme(jid, { preset: '<colorSchemeId>', stock: '<stockImageId>' })
+await sock.setChatTheme(jid, 'default')
+await sock.clearChatTheme(jid)
+// atau content key: await sock.sendMessage(jid, { chatTheme: { stock: '<id>' } })
+
+// BloksWidget sebagai content key (field 8), bisa di samping nativeFlow
+await sock.sendMessage(jid, { text: 'Katalog', bloksWidget: { data: { type: 'list_card', items: [] }, fallback: 'Buka katalog' } })
+
+// Builder fluent di atas content key yang sama
+const content = new InteractiveBuilder()
+  .body('Pilih menu')
+  .quickReply('menu', 'Menu')
+  .urlButton('Website', 'https://example.com')
+  .footer('footer')
+  .build()
+await sock.sendMessage(jid, content)
+```
+
+Id preset/stock tema adalah id opak WhatsApp dari pemanggil. Album (`{ album: [...] }`) kini divalidasi penuh sebelum parent di-relay. Penerimaan/tampilan di klien WhatsApp tidak diuji oleh tes lokal.

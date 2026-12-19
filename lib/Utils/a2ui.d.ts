@@ -41,5 +41,5 @@ export class A2UI {
     build(options?: A2UIBuildOptions): proto.Message.InteractiveMessage.IBloksWidget;
 }
 export function sendA2UIWidget(client: { relayMessage: (...args: any[]) => Promise<any>; user?: { id?: string }; authState?: any }, jid: string, options: SendA2UIOptions): Promise<proto.WebMessageInfo>;
-declare const _default: { A2UI: typeof A2UI; sendA2UIWidget: typeof sendA2UIWidget };
+declare const _default: { A2UI: typeof A2UI; sendA2UIWidget: typeof sendA2UIWidget; buildBloksWidget: typeof import('./bloks-widget.js').buildBloksWidget };
 export default _default;

@@ -1,4 +1,5 @@
 export function shouldIncludeReportingToken(message: any): boolean;
+export function getReportingTokenContent(msgProtobuf: any): any;
 export function getMessageReportingToken(msgProtobuf: any, message: any, key: any): Promise<{
     tag: string;
     attrs: {};

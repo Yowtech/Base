@@ -25,6 +25,8 @@ export function generateForwardMessageContent(message: any, forceForward: any): 
 export function hasNonNullishProperty(message: any, key: any): boolean;
 export function hasOptionalProperty(obj: any, key: any): boolean;
 export function hasValidAlbumMedia(message: any): boolean;
+export const ALBUM_MAX_MEDIA: number;
+export function validateAlbumContent(album: any): { imageCount: number; videoCount: number };
 export function hasValidInteractiveHeader(message: any): boolean;
 export function hasValidCarouselHeader(message: any): boolean;
 export function generateWAMessageContent(message: any, options: any): Promise<any>;

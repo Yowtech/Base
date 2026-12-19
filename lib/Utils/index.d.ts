@@ -48,3 +48,6 @@ export * from "./message-builder.js";
 export * from "./message-upload-pipeline.js";
 export * from "./message-download-pipeline.js";
 export { MessageFramework, createMessageFramework } from "./message-framework.js";
+export * from "./chat-theme.js";
+export * from "./bloks-widget.js";
+export * from "./interactive-builder.js";
