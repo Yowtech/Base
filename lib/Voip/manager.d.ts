@@ -76,6 +76,11 @@ export interface CallManagerOptions {
      * `npm i node-datachannel`); in a browser pass `createBrowserDatachannelDialer()`.
      */
     dialRelay?: RelayDialer;
+    /**
+     * Experimental relay transport for the default Node dialer: 'udp' (default), 'tcp', or
+     * 'auto' (UDP first, one ICE-TCP retry). Ignored when `dialRelay` is supplied.
+     */
+    relayTransport?: 'udp' | 'tcp' | 'auto';
 }
 /**
  * Calls on one Yowtech socket.

@@ -1,5 +1,13 @@
 import type { RelayChannel, RelayEvents } from '../host.js';
+/** Relay transport experiment: 'udp' (default), 'tcp' (ICE-TCP only), or 'auto' (UDP, one TCP retry). */
+export type RelayTransport = 'udp' | 'tcp' | 'auto';
 export interface RelayDialerOptions {
+    /**
+     * Experimental relay transport. Defaults to 'udp'. 'tcp' forces ICE-TCP candidates;
+     * 'auto' tries UDP first and retries once over ICE-TCP if the channel never opens.
+     * Whether WhatsApp relays accept ICE-TCP is unproven; opt in only where UDP is blocked.
+     */
+    relayTransport?: RelayTransport;
     /** Time to open the channel in milliseconds. Defaults to 10 seconds. */
     timeoutMs?: number;
     /** Called every 5 seconds while a relay channel is open, with what it sent and shed since the last call. */
