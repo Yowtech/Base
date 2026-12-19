@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.1-rv
 
 - WABinary TOKEN_MAP: map token kini tanpa prototype dan lookup dijaga, jadi string `constructor`/`toString` tidak lagi rusak saat encode.
 - WABinary JID: string hanya di-encode sebagai JID bila lossless; alamat mirip JID yang akan berubah kini dikirim apa adanya.

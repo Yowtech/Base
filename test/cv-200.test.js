@@ -28,7 +28,7 @@ test('2.0.0-cv flags animated single stickers automatically', async () => {
 
 test('2.0.0-cv drops music-metadata and bumps version', async () => {
     const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-    assert.match(pkg.version, /^2\.(0\.0-cv|[1-9]\d*\.0-(rv|mv|cv))$/)
+    assert.match(pkg.version, /^2\.(0\.0-cv|[1-9]\d*\.\d+-(rv|mv|cv))$/)
     assert.equal(pkg.dependencies['music-metadata'], undefined)
     const media = await readFile(new URL('../lib/Utils/messages-media.js', import.meta.url), 'utf8')
     assert.doesNotMatch(media, /import\(['"]music-metadata['"]\)/)
