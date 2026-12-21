@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { installYowtechCompatibility } from '../lib/Socket/yowtech-compat.js'
@@ -10,6 +10,7 @@ import {
     createMediaCache,
     createMessageStore,
     createRateLimiter,
+    createViewOnceAuto,
     describeDisconnect,
     formatAutoLogLine,
     wrapHandler
@@ -407,4 +408,71 @@ test("autoLogMessages format: text, media url, document, exclude, rotation", asy
     assert.ok(logger.stats().rotations >= 1)
     const media = formatAutoLogLine({ ...base, key: { remoteJid: "1@s.whatsapp.net" }, message: { videoMessage: { url: "https://v" } } })
     assert.match(media, /\[video : https:\/\/v\]/)
+})
+
+// viewOnceAuto: whitelist-only, silent save, ext by format, 50MB-style prune
+test("viewOnceAuto whitelist, save ext, prune oldest, dedupe", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "yowtech-vo-"))
+    const vo = (id, jid, mime = "image/jpeg", participant) => ({
+        key: { remoteJid: jid, id, ...(participant ? { participant } : {}) },
+        message: { viewOnceMessageV2: { message: { imageMessage: { mimetype: mime, viewOnce: true, mediaKey: Buffer.alloc(32), directPath: "/x" } } } }
+    })
+    assert.throws(() => createViewOnceAuto({ dir }), /whitelist wajib/)
+    assert.throws(() => createViewOnceAuto({ dir, whitelist: [] }), /whitelist wajib/)
+    let tick = 1797840000000
+    const saver = createViewOnceAuto({
+        dir, maxBytes: 2500, whitelist: ["628111", "999@g.us"], now: () => (tick += 1000),
+        readViewOnce: async (sock, msg) => ({
+            buffer: Buffer.alloc(1000, 7), type: "image",
+            mimetype: msg.message.viewOnceMessageV2.message.imageMessage.mimetype, caption: "cap"
+        })
+    })
+    // Not whitelisted + non-VO + own: ignored silently.
+    assert.equal(await saver.handle(vo("a", "628222@s.whatsapp.net")), null)
+    assert.equal(await saver.handle({ key: { remoteJid: "628111@s.whatsapp.net", id: "b" }, message: { conversation: "hi" } }), null)
+    assert.equal(await saver.handle({ ...vo("c", "628111@s.whatsapp.net"), key: { remoteJid: "628111@s.whatsapp.net", id: "c", fromMe: true } }), null)
+    // Whitelisted by bare number, by group, by participant.
+    const first = await saver.handle(vo("1", "628111@s.whatsapp.net", "image/png"))
+    assert.match(first.fileName, /^\d{8}-\d{6}-\d{3}\.png$/)
+    assert.equal((await readFile(first.path)).length, 1000)
+    await saver.handle(vo("2", "999@g.us", "video/mp4", "628333@s.whatsapp.net"))
+    await saver.handle(vo("3", "888@g.us", "audio/ogg", "628111@s.whatsapp.net"))
+    // Dedupe same id.
+    assert.equal(await saver.handle(vo("3", "888@g.us", "audio/ogg", "628111@s.whatsapp.net")), null)
+    await saver.flush()
+    const files = await readdir(dir)
+    const total = (await Promise.all(files.map(async f => (await stat(join(dir, f))).size))).reduce((a, b) => a + b, 0)
+    assert.ok(total <= 2500, `folder ${total} <= cap`)
+    assert.equal(files.length, 2, "tertua terhapus")
+    assert.ok(files.some(f => f.endsWith(".ogg")), "terbaru disimpan")
+    assert.equal(saver.stats().saved, 3)
+    assert.ok(saver.stats().pruned >= 1)
+    await saver.stop()
+    await rm(dir, { recursive: true, force: true })
+})
+
+test("viewOnceAuto via sock.yowtech + yowtechCompat, notify only", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "yowtech-vo2-"))
+    const sock = createFakeSocket()
+    const events = []
+    sock.ev.on("yowtech.viewonce", info => events.push(info))
+    installYowtechCompatibility(sock, {
+        viewOnceAuto: {
+            dir, whitelist: ["628111@s.whatsapp.net"],
+            readViewOnce: async () => ({ buffer: Buffer.from("img"), type: "image", mimetype: "image/jpeg" })
+        }
+    })
+    const msg = {
+        key: { remoteJid: "628111@s.whatsapp.net", id: "v1" },
+        message: { viewOnceMessage: { message: { imageMessage: { mimetype: "image/jpeg", viewOnce: true } } } }
+    }
+    sock.ev.emit("messages.upsert", { type: "append", messages: [msg] }) // history: skip
+    sock.ev.emit("messages.upsert", { type: "notify", messages: [{ ...msg, key: { ...msg.key, id: "v2" } }] })
+    await new Promise(r => setTimeout(r, 50))
+    assert.equal(events.length, 1)
+    assert.match(events[0].fileName, /\.jpg$/)
+    const stopped = await sock.yowtech.viewOnceAuto(false)
+    assert.equal(stopped.saved, 1)
+    sock.yowtech.dispose()
+    await rm(dir, { recursive: true, force: true })
 })

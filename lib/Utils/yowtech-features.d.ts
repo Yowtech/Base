@@ -123,3 +123,24 @@ export declare function createAutoLogMessages(options?: {
 }): YowtechAutoLogMessages
 
 export declare function formatAutoLogLine(message: any, now?: () => number): string
+
+export interface YowtechViewOnceAuto {
+    dir: string
+    maxBytes: number
+    whitelist: string[]
+    handle(message: any): Promise<any>
+    flush(): Promise<void>
+    stop(): Promise<void>
+    stats(): { dir: string; maxBytes: number; whitelist: string[]; saved: number; skipped: number; failed: number; pruned: number; lastError: string | null; stopped: boolean }
+}
+
+/** Opt-in whitelist-only silent View Once saver, default OFF. Saves <dir>/<time>.<ext> (default .cache/ViewOnce), folder cap default 50MB, oldest pruned. Whitelist (chat/sender JIDs or bare numbers) is mandatory. */
+export declare function createViewOnceAuto(options: {
+    whitelist: string[]
+    dir?: string
+    maxBytes?: number
+    sock?: any
+    onSaved?: (info: any) => void
+    onError?: (error: any, message: any) => void
+    now?: () => number
+}): YowtechViewOnceAuto
