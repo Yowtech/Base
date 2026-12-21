@@ -5,7 +5,9 @@ import type {
     YowtechHandlerResult,
     YowtechMessageStore,
     YowtechRateLimitResult,
-    YowtechViewOnceAuto
+    YowtechViewOnceAuto,
+    YowtechPresenceDiary,
+    YowtechPresenceSummary
 } from '../Utils/yowtech-features.js'
 
 export interface YowtechCompatOptions {
@@ -20,6 +22,8 @@ export interface YowtechCompatOptions {
     autoLogMessages?: boolean | { path?: string; maxBytes?: number; flushMs?: number; exclude?: string[] }
     /** Opt-in whitelist-only silent View Once saver. Default false. */
     viewOnceAuto?: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }
+    /** Opt-in whitelist-only presence diary. Default false. */
+    presenceDiary?: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }
     rateLimitMaxEntries?: number
 }
 
@@ -103,5 +107,9 @@ export interface YowtechCompat {
     autoLogMessages(options?: boolean | { path?: string; maxBytes?: number; flushMs?: number; exclude?: string[] }): YowtechAutoLogMessages | Promise<any> | null
     /** Start (options with whitelist) or stop (false) the silent View Once saver. Emits yowtech.viewonce on save. */
     viewOnceAuto(options: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }): YowtechViewOnceAuto | Promise<any> | null
+    /** Start (options with whitelist) or stop (false) the presence diary. */
+    presenceDiary(options: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }): YowtechPresenceDiary | any | null
+    /** Active-hour summary + predicted peak hour for a whitelisted contact. */
+    presenceSummary(jid: string): YowtechPresenceSummary
     dispose(): void
 }

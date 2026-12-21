@@ -144,3 +144,37 @@ export declare function createViewOnceAuto(options: {
     onError?: (error: any, message: any) => void
     now?: () => number
 }): YowtechViewOnceAuto
+
+export interface YowtechPresenceSummary {
+    jid: string | null
+    tracked: boolean
+    whitelisted: boolean
+    events: number
+    online: number
+    typing: number
+    recording: number
+    currentState: string | null
+    lastSeen: number | null
+    lastOnlineAt: number | null
+    activeHours: number[]
+    peakHours: { hour: number; count: number }[]
+    predictedActiveHour: number | null
+}
+
+export interface YowtechPresenceDiary {
+    whitelist: string[]
+    record(event: any): number
+    summary(jid: string): YowtechPresenceSummary
+    list(): string[]
+    clear(jid?: string): number
+    stop(): void
+    stats(): { whitelist: string[]; contacts: number; recorded: number; skipped: number; maxEventsPerContact: number; retentionMs: number; stopped: boolean }
+}
+
+/** Opt-in whitelist-only presence diary, default OFF. Bounded local store of online/typing/last-seen patterns; summary gives active hours + predicted peak hour. */
+export declare function createPresenceDiary(options: {
+    whitelist: string[]
+    maxEventsPerContact?: number
+    retentionMs?: number
+    now?: () => number
+}): YowtechPresenceDiary
