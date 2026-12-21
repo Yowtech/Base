@@ -103,3 +103,23 @@ export interface YowtechAuthHealth {
 
 /** Redacted creds-only health summary (booleans only, no JID/secrets). */
 export declare function describeAuthCreds(authState: any): YowtechAuthHealth
+
+export interface YowtechAutoLogMessages {
+    path: string
+    maxBytes: number
+    log(message: any): boolean
+    flush(): Promise<void>
+    stop(): Promise<void>
+    stats(): { path: string; maxBytes: number; size: number | null; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
+}
+
+/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Rotates at maxBytes (default 5MB), keeping the newest tail. */
+export declare function createAutoLogMessages(options?: {
+    path?: string
+    maxBytes?: number
+    flushMs?: number
+    exclude?: string[]
+    now?: () => number
+}): YowtechAutoLogMessages
+
+export declare function formatAutoLogLine(message: any, now?: () => number): string

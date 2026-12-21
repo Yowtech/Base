@@ -1,15 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { mkdtemp, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { installYowtechCompatibility } from '../lib/Socket/yowtech-compat.js'
 import {
+    createAutoLogMessages,
     createMediaCache,
     createMessageStore,
     createRateLimiter,
     describeDisconnect,
+    formatAutoLogLine,
     wrapHandler
 } from '../lib/Utils/yowtech-features.js'
 import { useSqliteAuthState } from '../lib/Utils/use-sqlite-auth-state.js'
@@ -384,4 +386,25 @@ test('messageStore auto-capture is opt-in and getMessage serves retry content', 
     assert.deepEqual(on.yowtech.messageStore.recent('628123@s.whatsapp.net'), [message])
     on.yowtech.dispose()
     assert.equal(on.ev.listenerCount('messages.upsert'), 0)
+})
+
+// autoLogMessages
+test("autoLogMessages format: text, media url, document, exclude, rotation", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "yowtech-log-"))
+    const path = join(dir, "chat.txt")
+    const logger = createAutoLogMessages({ path, maxBytes: 2048, flushMs: 0, exclude: ["skip@g.us"] })
+    const base = { messageTimestamp: 1797840000 }
+    assert.match(formatAutoLogLine({ ...base, key: { remoteJid: "123@g.us", participant: "6281@s.whatsapp.net" }, pushName: "Dev", message: { conversation: "halo" } }), /123 — Dev: halo$/)
+    logger.log({ ...base, key: { remoteJid: "123@g.us", participant: "6281@s.whatsapp.net" }, pushName: "Dev", message: { imageMessage: { url: "https://mmg.whatsapp.net/x", caption: "foto" } } })
+    logger.log({ ...base, key: { remoteJid: "123@g.us", fromMe: true }, message: { documentMessage: { fileName: "a.pdf", url: "https://mmg.whatsapp.net/y" } } })
+    assert.equal(logger.log({ ...base, key: { remoteJid: "skip@g.us" }, message: { conversation: "x" } }), false)
+    for (let i = 0; i < 60; i++) logger.log({ ...base, key: { remoteJid: "123@g.us", participant: "6281@s.whatsapp.net" }, pushName: "Dev", message: { conversation: `baris ${i} ${"x".repeat(40)}` } })
+    await logger.stop()
+    const content = await readFile(path, "utf8")
+    assert.ok((await stat(path)).size <= 2048 + 200, "rotasi menjaga ukuran")
+    assert.match(content, /baris 59/)
+    assert.ok(!content.includes("skip"))
+    assert.ok(logger.stats().rotations >= 1)
+    const media = formatAutoLogLine({ ...base, key: { remoteJid: "1@s.whatsapp.net" }, message: { videoMessage: { url: "https://v" } } })
+    assert.match(media, /\[video : https:\/\/v\]/)
 })

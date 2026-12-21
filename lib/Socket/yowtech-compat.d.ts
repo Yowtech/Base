@@ -1,5 +1,6 @@
 import type {
     YowtechAuthHealth,
+    YowtechAutoLogMessages,
     YowtechDisconnectInfo,
     YowtechHandlerResult,
     YowtechMessageStore,
@@ -14,6 +15,8 @@ export interface YowtechCompatOptions {
     authState?: any
     /** Auto-capture messages.upsert into messageStore. Default false (opt-in). */
     messageStore?: boolean | { maxPerChat?: number; maxChats?: number; ttlMs?: number }
+    /** Opt-in txt transcript log. Default false (records chats to disk). */
+    autoLogMessages?: boolean | { path?: string; maxBytes?: number; flushMs?: number; exclude?: string[] }
     rateLimitMaxEntries?: number
 }
 
@@ -93,5 +96,7 @@ export interface YowtechCompat {
     messageStore: YowtechMessageStore
     /** Message content for a key (config.getMessage shape), or undefined. */
     getMessage(key: { remoteJid: string; id: string }): any
+    /** Start (options/true) or stop (false) the txt transcript log. */
+    autoLogMessages(options?: boolean | { path?: string; maxBytes?: number; flushMs?: number; exclude?: string[] }): YowtechAutoLogMessages | Promise<any> | null
     dispose(): void
 }
