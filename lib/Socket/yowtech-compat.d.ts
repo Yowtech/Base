@@ -25,6 +25,24 @@ export interface YowtechCompatOptions {
     /** Opt-in whitelist-only presence diary. Default false. */
     presenceDiary?: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }
     rateLimitMaxEntries?: number
+    /** Opt-in whitelist feature. Default false. */
+    antiDeleteVault?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    groupMetadataCache?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    receiptTracker?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    undoSend?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    timeCapsule?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    quoteArchive?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    silentPoll?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    keywordSentinel?: boolean | Record<string, any>
+    /** Opt-in whitelist feature. Default false. */
+    mediaFingerprint?: boolean | Record<string, any>
 }
 
 export type YowtechStatusMediaKind = 'image' | 'video' | 'audio' | 'document' | 'sticker'
@@ -111,5 +129,23 @@ export interface YowtechCompat {
     presenceDiary(options: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }): YowtechPresenceDiary | any | null
     /** Active-hour summary + predicted peak hour for a whitelisted contact. */
     presenceSummary(jid: string): YowtechPresenceSummary
+    /** Start (options/true) or stop (false) antiDeleteVault. Returns the bounded instance. */
+    antiDeleteVault(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) groupMetadataCache. Returns the bounded instance. */
+    groupMetadataCache(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) receiptTracker. Returns the bounded instance. */
+    receiptTracker(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) undoSend. Returns the bounded instance. */
+    undoSend(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) timeCapsule. Returns the bounded instance. */
+    timeCapsule(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) quoteArchive. Returns the bounded instance. */
+    quoteArchive(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) silentPoll. Returns the bounded instance. */
+    silentPoll(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) keywordSentinel. Returns the bounded instance. */
+    keywordSentinel(options?: boolean | Record<string, any>): any
+    /** Start (options/true) or stop (false) mediaFingerprint. Returns the bounded instance. */
+    mediaFingerprint(options?: boolean | Record<string, any>): any
     dispose(): void
 }
