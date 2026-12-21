@@ -1,0 +1,105 @@
+export interface YowtechRateLimitResult {
+    allowed: boolean
+    remaining: number
+    retryAfterMs: number
+    resetAt: number
+    limit: number
+    count: number
+}
+
+export interface YowtechRateLimiter {
+    check(jid: string, options?: { max?: number; windowMs?: number }): YowtechRateLimitResult
+    reset(jid?: string): number
+    stats(): { entries: number; maxEntries: number }
+}
+
+export declare function createRateLimiter(options?: { maxEntries?: number; now?: () => number }): YowtechRateLimiter
+
+export interface YowtechMediaCache {
+    get(key: string): Buffer | undefined
+    set(key: string, value: Uint8Array): boolean
+    delete(key: string): boolean
+    clear(): void
+    stats(): {
+        entries: number
+        bytes: number
+        maxEntries: number
+        maxBytes: number
+        ttlMs: number
+        hits: number
+        misses: number
+        evictions: number
+    }
+}
+
+/** Bounded LRU cache compatible with config.mediaCache. ttlMs 0 = no expiry. */
+export declare function createMediaCache(options?: {
+    maxEntries?: number
+    maxBytes?: number
+    ttlMs?: number
+    now?: () => number
+}): YowtechMediaCache
+
+export interface YowtechDisconnectInfo {
+    code: number | null
+    name: string
+    shouldReconnect: boolean
+    action: string
+    message?: string
+}
+
+export declare function describeDisconnect(errorOrCode: any): YowtechDisconnectInfo
+
+export type YowtechHandlerResult<T = any> =
+    | { ok: true; value: T }
+    | {
+        ok: false
+        name: string
+        timedOut: boolean
+        error: { name: string; message: string; code?: any }
+    }
+
+export declare function wrapHandler<T extends (...args: any[]) => any>(
+    fn: T,
+    options?: {
+        timeoutMs?: number
+        name?: string
+        onError?: (error: any, info: { name: string; args: any[] }) => void | Promise<void>
+        rethrow?: boolean
+    }
+): ((...args: Parameters<T>) => Promise<YowtechHandlerResult<Awaited<ReturnType<T>>>>) & { handlerName: string }
+
+export interface YowtechMessageStore {
+    add(message: any): boolean
+    add(chatJid: string, message: any): boolean
+    get(chatJid: string, id: string): any
+    recent(chatJid: string, limit?: number): any[]
+    clear(chatJid?: string): number
+    stats(): { chats: number; messages: number; maxPerChat: number; maxChats: number; ttlMs: number }
+}
+
+export declare function createMessageStore(options?: {
+    maxPerChat?: number
+    maxChats?: number
+    ttlMs?: number
+    now?: () => number
+}): YowtechMessageStore
+
+export interface YowtechAuthHealth {
+    ok: boolean
+    source: string
+    storage?: string
+    closed?: boolean
+    integrity: string | null
+    journalMode: string | null
+    synchronous?: string | number | null
+    counts: { creds: number | null; keys: number | null } | null
+    credsPresent: boolean
+    credsValid: boolean
+    registered: boolean
+    mePresent: boolean
+    checkedAt: number
+}
+
+/** Redacted creds-only health summary (booleans only, no JID/secrets). */
+export declare function describeAuthCreds(authState: any): YowtechAuthHealth

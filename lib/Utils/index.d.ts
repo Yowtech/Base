@@ -30,6 +30,7 @@ export * from "./use-cache-manager-auth-state.js";
 export * from "./use-mongo-auth-state.js";
 export * from "./messages-newsletter.js";
 export * from "./resolve-jid.js";
+export * from "./yowtech-features.js";
 export * from "./rich-webui.js";
 export * from "./rich-menu.js";
 export * from "./a2ui.js";

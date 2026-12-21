@@ -1,3 +1,22 @@
+import type {
+    YowtechAuthHealth,
+    YowtechDisconnectInfo,
+    YowtechHandlerResult,
+    YowtechMessageStore,
+    YowtechRateLimitResult
+} from '../Utils/yowtech-features.js'
+
+export interface YowtechCompatOptions {
+    maxStatuses?: number
+    statusTtlMs?: number
+    includeOwnStatuses?: boolean
+    /** Auth state for authHealth()/snapshotAuth() (e.g. useSqliteAuthState result). */
+    authState?: any
+    /** Auto-capture messages.upsert into messageStore. Default false (opt-in). */
+    messageStore?: boolean | { maxPerChat?: number; maxChats?: number; ttlMs?: number }
+    rateLimitMaxEntries?: number
+}
+
 export type YowtechStatusMediaKind = 'image' | 'video' | 'audio' | 'document' | 'sticker'
 export type YowtechLinkKind = 'tiktok' | 'instagram' | 'facebook' | 'whatsapp_channel' | 'whatsapp_group_invite' | 'telegram' | 'generic'
 
@@ -47,5 +66,32 @@ export interface YowtechCompat {
         createAdminAllowList(loadMetadata: (groupJid: string) => Promise<any>): (groupJid: string, senderJid: string) => Promise<boolean>
     }
     parseCallLogRecord(record: any): any
+    /** Redacted auth diagnosis (no secrets/full JID). */
+    authHealth(authState?: any): Promise<YowtechAuthHealth>
+    /** SQLite VACUUM INTO snapshot via the auth state's snapshot(). */
+    snapshotAuth(destPath: string, authState?: any): Promise<{ path: string; bytes: number }>
+    snapshotAuth(authState: any, destPath: string): Promise<{ path: string; bytes: number }>
+    /** Opt-in per-JID fixed-window rate limit; does not alter sendMessage. */
+    rateLimit(jid: string, options?: { max?: number; windowMs?: number }): YowtechRateLimitResult
+    rateLimitReset(jid?: string): number
+    describeDisconnect(errorOrCode: any): YowtechDisconnectInfo
+    lastDisconnect(): (YowtechDisconnectInfo & { at: number }) | null
+    wrapHandler<T extends (...args: any[]) => any>(
+        fn: T,
+        options?: {
+            timeoutMs?: number
+            name?: string
+            onError?: (error: any, info: { name: string; args: any[] }) => void | Promise<void>
+            rethrow?: boolean
+        }
+    ): ((...args: Parameters<T>) => Promise<YowtechHandlerResult<Awaited<ReturnType<T>>>>) & { handlerName: string }
+    /** LID/message -> phone-number JID, or null. */
+    resolveJid(target: string): Promise<string | null>
+    resolveJid(message: any, target?: string | null): Promise<string | null>
+    /** Phone-number JID/number -> LID, or null. */
+    resolveLid(target: string): Promise<string | null>
+    messageStore: YowtechMessageStore
+    /** Message content for a key (config.getMessage shape), or undefined. */
+    getMessage(key: { remoteJid: string; id: string }): any
     dispose(): void
 }
