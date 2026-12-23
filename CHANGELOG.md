@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Socket: ping server `urn:xmpp:ping` kini dijawab iq result dengan id yang sama, jadi koneksi tidak kena kick stream error ping.
 - Socket: event yang ter-buffer untuk batch offline kini di-flush sebelum close dilaporkan, jadi event yang sudah di-ack tidak hilang saat koneksi berakhir di tengah batch; listener yang throw tidak menyembunyikan close.
 - Socket: `close()` kini terminate sesudah grace 2 detik bila peer tidak menjawab close frame, jadi koneksi half-open tidak lagi menggantung reconnect sekitar 30 detik; `send()` saat belum tersambung melaporkan error lewat callback.
 - Media cache: cache hit tidak lagi mewarisi field per-pesan dari pesan pertama (caption, contextInfo/mentions, viewOnce, ptt, gifPlayback, backgroundArgb), dan bentuk video/ptv mengikuti pesan baru, jadi media yang sama tidak membawa caption penerima sebelumnya.
