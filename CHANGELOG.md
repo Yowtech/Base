@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Socket: `close()` kini terminate sesudah grace 2 detik bila peer tidak menjawab close frame, jadi koneksi half-open tidak lagi menggantung reconnect sekitar 30 detik; `send()` saat belum tersambung melaporkan error lewat callback.
 - Media cache: cache hit tidak lagi mewarisi field per-pesan dari pesan pertama (caption, contextInfo/mentions, viewOnce, ptt, gifPlayback, backgroundArgb), dan bentuk video/ptv mengikuti pesan baru, jadi media yang sama tidak membawa caption penerima sebelumnya.
 
 ## 2.2.2-rv
