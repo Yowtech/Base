@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Media cache: cache hit tidak lagi mewarisi field per-pesan dari pesan pertama (caption, contextInfo/mentions, viewOnce, ptt, gifPlayback, backgroundArgb), dan bentuk video/ptv mengikuti pesan baru, jadi media yang sama tidak membawa caption penerima sebelumnya.
+
 ## 2.2.2-rv
 
 - Crypto: `aesDecryptGCM` memvalidasi auth tag 16 byte (`authTagLength`), jadi tag terpotong tidak lagi diterima.
