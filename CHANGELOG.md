@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.2-rv
+
+- Crypto: `aesDecryptGCM` memvalidasi auth tag 16 byte (`authTagLength`), jadi tag terpotong tidak lagi diterima.
+- Crypto: padding PKCS#7 divalidasi penuh dan `r=0` ditolak, jadi plaintext rusak tidak lolos diam-diam.
+- MEX Argo: decoder Argo untuk balasan MEX newsletter format binary/argo (jalur profil Android), JSON tetap dipertahankan dan error jadi Boom 502.
+- Sistem opt-in `stanzaDiffRecorder`: merekam diff stanza untuk diagnosis, default mati dan bounded.
+- Sistem opt-in `downloadQueue`: antrean unduhan media dengan batas konkurensi, default mati.
+- Sistem opt-in `deviceWatcher`: memantau perubahan device sesi multi-device, default mati.
+- Sistem opt-in `reconnectBackoff`: backoff reconnect yang lebih cerdas, default mati.
+- Sistem opt-in `editHistory`: menyimpan riwayat edit pesan secara bounded, default mati.
+- Sistem opt-in `logRotation`: rotasi log cerdas di panel, default mati.
+- Sistem opt-in `crashReport`: membundel laporan crash untuk diagnosis, default mati.
+- Sticker: `firstFrameLength`/`firstFrameSidecar` dihitung saat enkripsi untuk stiker animasi, jadi klien bisa menampilkan frame pertama dan tidak lagi menunjukkan placeholder download yang tidak bisa dipencet.
+- Sticker: `stickerSentTs` kini diset di semua jalur enkripsi, bukan hanya newsletter.
+- Group status: stanza `<status>` grup ditangkap, didekripsi, lalu di-upsert sebagai pesan bertanda `isGroupStatus` (hybrid CB + pesan), jadi plugin moderasi seperti AntiSwGc cukup mendengar `messages.upsert`.
+- Isi 2.2.1-cv ikut terbawa.
+
 ## 2.2.1-mv
 
 - VoIP relay transport: opsi eksperimental opt-in `relayTransport: 'udp' | 'tcp' | 'auto'` pada `createCallManager(sock, { relayTransport })`; `auto` mencoba UDP dulu lalu retry sekali lewat ICE-TCP (`enableIceTcp` + kandidat remote TCP passive ke port relay yang sama) untuk host/panel yang memblokir UDP keluar. Default tetap UDP; belum terverifikasi apakah relay WhatsApp menerima ICE-TCP, jadi ini jalur uji panel, bukan jaminan media tersambung.

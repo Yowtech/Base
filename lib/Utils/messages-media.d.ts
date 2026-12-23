@@ -53,6 +53,8 @@ export function encryptedStream(media: any, mediaType: any, { logger, saveOrigin
     fileEncSha256: any;
     fileSha256: any;
     fileLength: number;
+    firstFrameSidecar: Buffer | undefined;
+    firstFrameLength: number | undefined;
 }>;
 export const DEF_MEDIA_HOST: "mmg.whatsapp.net";
 export function getUrlFromDirectPath(directPath: any, host?: string): string;

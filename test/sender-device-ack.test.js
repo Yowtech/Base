@@ -214,7 +214,7 @@ test('socket wiring: device-cache rekey, relay exclusion, status ack and dedupe 
     assert.match(send, /isPnUser\(key\)/);
     assert.doesNotMatch(send, /requestedLidUsers/);
     const recv = readFileSync(new URL('../lib/Socket/messages-recv.js', import.meta.url), 'utf8');
-    assert.match(recv, /attachStatusAckHandler\(ws, sendMessageAck, logger, binaryNodeToString\)/);
+    assert.match(recv, /attachStatusAckHandler\(ws, sendMessageAck, logger, binaryNodeToString, node => !isGroupStatusStanza\(node\)\)/);
     assert.match(recv, /createSentAckDedupe\(new NodeCache\(/);
     assert.match(recv, /deviceCacheKey\(d\)/);
     assert.match(recv, /matchesDeviceRoster\(user, existingCache\)/);
