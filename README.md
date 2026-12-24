@@ -175,6 +175,14 @@ Pemanggilan `sendStatus({ resolveServerId: true })` menunggu ID server hingga 8 
 
 Helper `sock.yowtech` bersifat opt-in; gunakan target eksplisit untuk aksi massal dan jangan meneruskan blocklist atau status privat ke chat lain tanpa persetujuan pemilik data.
 
+### `mediaSizeGuard` dan `stanzaSizeMonitor` (opt-in)
+
+Keduanya default mati; aktifkan lewat `sock.yowtech.mediaSizeGuard({ maxBytes })` / `sock.yowtech.stanzaSizeMonitor({ maxBytes })`.
+
+Perlindungan unduhan `mediaSizeGuard` hanya berlaku lewat entry point yang dijaga: `guard.download(message, type, options)` dan, bila ada di socket, `sock.downloadMediaMessage` yang terbungkus guard. Memanggil ekspor standalone `downloadMediaMessage` langsung **tidak** tercakup batas guard. Mode stream dijaga penghitung byte yang memutus aliran saat melewati batas, jadi deklarasi `fileLength` kecil yang bohong tidak bisa mengalir melewati batas; unggahan lewat `sock.waUploadToServer` yang terbungkus ditolak sebelum jalan bila oversize atau ukurannya tidak bisa dipastikan (fail-closed, kecuali `failOpen: true` dipilih sadar).
+
+`stanzaSizeMonitor` hanya mengamati dan mencatat ringkas (tanpa isi stanza): stanza keluar lewat `sendNode` diestimasi dengan early-exit, frame masuk mentah diukur persis dari `byteLength`-nya. Ia tidak memblokir apa pun.
+
 ## Backport sistem dan helper tambahan
 
 ### Adapter auth state cache-manager dan MongoDB

@@ -137,22 +137,33 @@ test("mediaSizeGuard wraps sock.downloadMediaMessage with cap, restores on stop"
     )
     assert.equal(seen.length, 0)
     await sock.downloadMediaMessage({ message: { videoMessage: { fileLength: 512 } } }, "buffer", { maxBytes: 999999 })
-    assert.equal(seen[0].maxBytes, 1024) // guard cap wins over larger caller cap
+    assert.equal(seen[0].maxBytes, 1024 + 26) // guard cap + enc overhead allowance wins over larger caller cap
     g.stop()
     assert.equal(sock.downloadMediaMessage, original)
 })
 
-test("stanzaSizeMonitor incoming frames, >500 children, early-exit", async () => {
+test("stanzaSizeMonitor incoming raw message frames, reconnect rebind, early-exit", async () => {
     const { EventEmitter } = await import("node:events")
     const ws = new EventEmitter()
     const sock = { ws, sendNode: () => "sent", ev: { emit: () => {} } }
     const m = createStanzaSizeMonitor({ maxBytes: 256, sock })
-    const big = { tag: "message", attrs: { id: "9" }, content: [{ tag: "enc", content: Buffer.alloc(1000) }] }
-    ws.emit("frame", big)
-    ws.emit("frame", new Uint8Array([1, 2, 3])) // raw frame ignored
-    assert.equal(m.stats().byDirection.in.observed, 1)
+    // real incoming shape: WebSocketClient re-emits raw encrypted Buffer
+    // as 'message' before noise decode; there is no 'frame' event on ws
+    ws.emit("message", Buffer.alloc(1000))
+    ws.emit("message", Buffer.alloc(10))
+    assert.equal(m.stats().byDirection.in.observed, 2)
     assert.equal(m.stats().byDirection.in.oversize, 1)
     assert.equal(m.oversize()[0].direction, "in")
+    assert.equal(m.oversize()[0].bytes, 1000) // exact byteLength, not estimate
+    assert.equal(m.oversize()[0].estimated, false)
+    // reconnect: sock.ws replaced; next sendNode rebinds the listener
+    const ws2 = new EventEmitter()
+    sock.ws = ws2
+    sock.sendNode({ tag: "iq", attrs: {}, content: [] })
+    ws.emit("message", Buffer.alloc(1000)) // old ws: no longer observed
+    ws2.emit("message", Buffer.alloc(1000)) // new ws: observed
+    assert.equal(m.stats().byDirection.in.observed, 3)
+    assert.equal(m.stats().byDirection.in.oversize, 2)
     // >500 children: old slice(0,500) undercounted; now detected
     const many = { tag: "iq", attrs: {}, content: Array.from({ length: 600 }, () => ({ tag: "item", content: Buffer.alloc(10) })) }
     const r = m.observe(many)
@@ -164,7 +175,40 @@ test("stanzaSizeMonitor incoming frames, >500 children, early-exit", async () =>
     assert.equal(r2.oversize, true)
     assert.equal(r2.truncated, true)
     assert.ok(r2.bytes < 5000 * 100)
+    // a million tiny children: judged from the per-child minimum alone,
+    // without pushing them all onto the stack
+    const million = { tag: "iq", attrs: {}, content: Array.from({ length: 1_000_000 }, () => ({ tag: "i" })) }
+    const t0 = Date.now()
+    const r3 = m.observe(million)
+    assert.equal(r3.oversize, true)
+    assert.equal(r3.truncated, true)
+    assert.ok(Date.now() - t0 < 1000)
+    // huge string content: length lower bound, no full byteLength scan needed
+    const r4 = m.observe({ tag: "message", attrs: {}, content: "x".repeat(1_000_000) })
+    assert.equal(r4.oversize, true)
+    assert.equal(r4.truncated, true)
     m.stop()
-    ws.emit("frame", big)
-    assert.equal(m.stats().byDirection.in.observed, 1) // listener removed
+    ws2.emit("message", Buffer.alloc(1000))
+    assert.equal(m.stats().byDirection.in.observed, 3) // listener removed
+})
+
+test("mediaSizeGuard stream download is capped mid-stream, lying declaration held", async () => {
+    const { Readable } = await import("node:stream")
+    const seen = []
+    const original = async (message, type, options) => {
+        seen.push(options)
+        return Readable.from([Buffer.alloc(600), Buffer.alloc(600), Buffer.alloc(600)])
+    }
+    const sock = { downloadMediaMessage: original }
+    const g = createMediaSizeGuard({ maxDownloadBytes: 1024, sock })
+    // declaration says 512 (under limit) but the stream really carries 1800
+    const stream = await sock.downloadMediaMessage(
+        { message: { videoMessage: { fileLength: 512 } } }, "stream", {})
+    assert.equal(seen[0].maxBytes, 1024 + 26)
+    await assert.rejects(async () => {
+        for await (const _chunk of stream) { /* drain */ }
+    }, err => err instanceof MediaSizeGuardError && err.direction === "download")
+    assert.ok(g.stats().rejected >= 1)
+    g.stop()
+    assert.equal(sock.downloadMediaMessage, original)
 })
