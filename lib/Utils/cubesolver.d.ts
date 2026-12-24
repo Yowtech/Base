@@ -27,33 +27,9 @@ export interface CubeSolver {
     restore(entries: [string, string][]): number
     delete(jid: string): boolean
     clear(): void
-    learnPair(a: string, b: string): boolean
-    remember(raw: any): number
-    phoneFor(jid: string): string | null
-    getPhone(jid: string): string | null
-    lidFor(value: string): string | null
-    jidFor(value: string): string | null
-    toJid(value: string): string | null
-    identityFor(jid: string): string
-    getIdentity(jid: string): string
-    usernameFor(jid: string): string | null
-    getUsername(jid: string): string | null
-    has(jid: string): boolean
-    normalize(jid: string): string
-    preserveMentionJid(value: any): string | null
-    uniqueMentionJids(values: any[]): string[]
-    mentionToken(value: any): string | null
-    phoneDigits(value: any): string | null
-    phoneJid(value: any): string | null
-    stats(): { entries: number; size: number; maxEntries: number; ttlMs: number; trust: string; learned: number; conflicts: number; rejected: number; evictions: number }
+    stats(): { entries: number; maxEntries: number; ttlMs: number; trust: string; learned: number; conflicts: number; rejected: number; evictions: number }
 }
 
 export declare function cubeSolverLidJid(jid: string): string | null
 export declare function cubeSolverPhoneJid(jid: string): string | null
 export declare function createCubeSolver(options?: CubeSolverOptions): CubeSolver
-export declare function cubeSolverNormalize(jid?: string): string
-export declare function preserveMentionJid(value: any): string | null
-export declare function uniqueMentionJids(values: any[]): string[]
-export declare function mentionToken(value: any): string | null
-export declare function phoneDigits(value: any): string | null
-export declare function phoneJid(value: any): string | null
