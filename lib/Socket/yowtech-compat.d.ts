@@ -13,7 +13,7 @@ import type {
 } from '../Utils/yowtech-features.js'
 import type { CubeLensMessage, CubeLensOptions } from '../Utils/cubelens.js'
 import type { CubeSolver, CubeSolverOptions } from '../Utils/cubesolver.js'
-import type { MediaCache, MediaCacheOptions } from '../Utils/media-cache.js'
+import type { RememberMedia, RememberMediaOptions } from '../Utils/remember-media.js'
 
 export interface YowtechCompatOptions {
     maxStatuses?: number
@@ -33,10 +33,10 @@ export interface YowtechCompatOptions {
     presenceDiary?: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }
     /** CubeLens serializer defaults; true or { auto: true } also enables yowtech.cubelens events. Default false. */
     cubeLens?: boolean | CubeLensOptions
-    /** CubeSolver LID<->phone identity map. Default false (opt-in); feeds CubeLens. */
+    /** CubeSolver LID<->phone identity map; CubeLens resolves LID-only senders. Default false. */
     cubeSolver?: boolean | CubeSolverOptions
-    /** MediaCache raw-media memory for quoted/RVO downloads. Default false (opt-in). */
-    mediaCache?: boolean | MediaCacheOptions
+    /** rememberMedia bounded media recall cache; { auto: true } captures descriptors. Default false. */
+    rememberMedia?: boolean | RememberMediaOptions
     rateLimitMaxEntries?: number
     /** Opt-in whitelist feature. Default false. */
     antiDeleteVault?: boolean | Record<string, any>
@@ -146,10 +146,10 @@ export interface YowtechCompat {
     presenceSummary(jid: string): YowtechPresenceSummary
     /** CubeLens: serialize a raw message into a clean Conan-style m. */
     cubeLens(message: any, options?: CubeLensOptions): Promise<CubeLensMessage>
-    /** CubeSolver: enable (true/options), disable (false), or get the identity map; helpers delegate when active. */
+    /** Start (options/true) or stop (false) CubeSolver. Returns the bounded instance/stats. */
     cubeSolver(options?: boolean | CubeSolverOptions): CubeSolver | any | null
-    /** MediaCache: enable (true/options), disable (false), or get the cache; helpers delegate when active. */
-    mediaCache(options?: boolean | MediaCacheOptions): MediaCache | any | null
+    /** Start (options/true) or stop (false) rememberMedia. Returns the bounded instance/stats. */
+    rememberMedia(options?: boolean | RememberMediaOptions): RememberMedia | any | null
     /** Start (options/true) or stop (false) antiDeleteVault. Returns the bounded instance. */
     antiDeleteVault(options?: boolean | Record<string, any>): any
     /** Start (options/true) or stop (false) groupMetadataCache. Returns the bounded instance. */

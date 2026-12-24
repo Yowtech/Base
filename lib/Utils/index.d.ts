@@ -54,3 +54,4 @@ export * from "./bloks-widget.js";
 export * from "./interactive-builder.js";
 export * from "./cubelens.js";
 export * from "./cubesolver.js";
+export * from "./remember-media.js";
