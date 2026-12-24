@@ -108,21 +108,31 @@ export type YowtechAutoLogScope = 'private' | 'group' | 'status' | 'newsletter' 
 export declare const AUTO_LOG_SCOPES: YowtechAutoLogScope[]
 export declare function classifyAutoLogScope(remoteJid: string, message?: any): YowtechAutoLogScope
 export declare function autoLogScopePath(basePath: string, scope: YowtechAutoLogScope): string
+/** Safe per-chat file stem for a chat JID (device stripped, LID marked, no separators). */
+export declare function autoLogChatFileStem(chatJid: string): string
 
 export interface YowtechAutoLogMessages {
     path: string
+    /** Per-scope directories under rootDir (files inside are per chat ID). */
     paths: Record<YowtechAutoLogScope, string>
+    rootDir: string
     maxBytes: number
+    maxFiles: number
+    maxTotalBytes: number
+    pathFor(chatJid: string, message?: any): string
     log(message: any): boolean
     flush(): Promise<void>
     stop(): Promise<void>
-    stats(): { path: string; paths: Record<YowtechAutoLogScope, string>; maxBytes: number; sizes: Record<string, number | null>; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
+    stats(): { path: string; paths: Record<YowtechAutoLogScope, string>; rootDir: string; maxBytes: number; maxFiles: number; maxTotalBytes: number; sizes: Record<string, number | null>; files: number; totalBytes: number; pruned: number; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
 }
 
-/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Scope-separated files next to `path` (messages.private.txt, messages.group.txt, ...); each rings at maxBytes (default 5MB). */
+/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Per-chat files: `path` stem is the root dir (logs/messages/private/<number>.txt, logs/messages/group/<groupId>.txt, ...). Bounds: per-file ring maxBytes (5MB), maxFiles (500), maxTotalBytes (100MB), queue maxQueueBytes (1MB). */
 export declare function createAutoLogMessages(options?: {
     path?: string
     maxBytes?: number
+    maxFiles?: number
+    maxTotalBytes?: number
+    maxQueueBytes?: number
     flushMs?: number
     exclude?: string[]
     now?: () => number
@@ -132,8 +142,13 @@ export type YowtechAutoLogAction = 'message' | 'reaction' | 'edit' | 'delete' | 
 
 export interface YowtechAutoLogMessagesV2Action {
     dir: string
+    /** Per-scope directories under rootDir (files inside are per chat ID). */
     paths: Record<YowtechAutoLogScope, string>
+    rootDir: string
     maxBytes: number
+    maxFiles: number
+    maxTotalBytes: number
+    pathFor(chatJid: string, message?: any): string
     handleMessage(message: any): boolean
     handleReaction(entries: any[]): boolean
     handleUpdate(updates: any[]): boolean
@@ -143,13 +158,16 @@ export interface YowtechAutoLogMessagesV2Action {
     handleNewsletterReaction(event: any): boolean
     flush(): Promise<void>
     stop(): Promise<void>
-    stats(): { dir: string; paths: Record<YowtechAutoLogScope, string>; maxBytes: number; sizes: Record<string, number | null>; queued: number; written: number; dropped: number; byAction: Record<string, number>; rotations: number; lastError: string | null; stopped: boolean }
+    stats(): { dir: string; paths: Record<YowtechAutoLogScope, string>; rootDir: string; maxBytes: number; maxFiles: number; maxTotalBytes: number; sizes: Record<string, number | null>; files: number; totalBytes: number; pruned: number; queued: number; written: number; dropped: number; byAction: Record<string, number>; rotations: number; lastError: string | null; stopped: boolean }
 }
 
-/** Opt-in per-action logger, default OFF. Scope-separated files under `dir` (private.txt, group.txt, status.txt, newsletter.txt, broadcast.txt); each rings at maxBytes (default 5MB). */
+/** Opt-in per-action logger, default OFF. Per-chat files under `dir` (private/<number>.txt, group/<groupId>.txt, ...). Bounds: per-file ring maxBytes (5MB), maxFiles (500), maxTotalBytes (100MB), queue maxQueueBytes (1MB). */
 export declare function createAutoLogMessagesV2Action(options?: {
     dir?: string
     maxBytes?: number
+    maxFiles?: number
+    maxTotalBytes?: number
+    maxQueueBytes?: number
     flushMs?: number
     exclude?: string[]
     actions?: YowtechAutoLogAction[]
