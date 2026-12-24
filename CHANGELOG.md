@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.2-mv
 
 - Sistem opt-in `deadEvent`: saklar global default mati; saat aktif trigger `group-participants.update` (welcome/goodbye/promote/demote) tidak disampaikan ke listener SC/user, sementara konsumen internal (CubeSolver, AutoLog V2, groupMetadataCache, in-memory store) tetap menerima agar state library tetap benar. API `yowtechCompat: { deadEvent: true }` dan `sock.yowtech.deadEvent(true|false)`; tanpa argumen mengembalikan status `{ active, suppressed }`.
 
