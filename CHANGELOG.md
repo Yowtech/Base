@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Sistem opt-in `cubeSolver`: peta identitas LID<->nomor (JidResolver+MentionJid Conan) pasangan CubeLens, default mati; belajar hanya dari pasangan alt yang diset server di key pesan (bukan isi/contextInfo pengirim), pasangan tidak valid dan konflik ditolak agar peta tidak diracuni, bounded LRU + TTL, tanpa fetch metadata otomatis. Bila aktif, CubeLens menyelesaikan pengirim LID-only menjadi nomor 62... di `m.number`.
-- Sistem opt-in `rememberMedia` (MediaCache): cache recall media berbatas, default mati; mode buffer menyimpan salinan byte, mode descriptor menyimpan field kirim ulang media di memori saja dengan TTL, cap entri/total byte/per-entri ditegakkan, daftar/statistik ter-redaksi. Tangkap otomatis dari `messages.upsert` hanya dengan `{ auto: true }`.
+- Sistem opt-in `cubeSolver`: peta identitas LID ↔ nomor (dari JidResolver + MentionJid Conan) yang belajar pasangan dari `participantAlt`/`remoteJidAlt`/mention/quoted, bounded LRU+TTL, per-socket, default mati. Bila aktif, CubeLens me-resolve sender/mention/quoted yang hanya membawa LID ke nomor 62 asli dari pasangan yang dipelajari sebelumnya; nomor tidak pernah dikarang dan CubeLens tanpa solver tidak berubah.
+- Sistem opt-in `mediaCache`: memori media mentah masuk (dari MediaCache Conan) per-socket, bounded 300 entri/TTL 24 jam, kunci chat+id termasuk alt JID, wrapper ephemeral/view-once dibuka dan thumbnail dibuang, untuk unduhan quoted/RVO; default mati tanpa listener dan tanpa menahan media.
 
 - Sistem opt-in `cubeLens`: serializer pesan bawaan Yowtech bentuk `m` seperti Conan (sender/target LID-vs-nomor bersih, mention/quote, parsing command, helper reply/react/download), default mati; serialisasi otomatis lewat event `yowtech.cubelens` hanya bila diaktifkan, role owner/premium dari opsi/callback tanpa akses database.
 
