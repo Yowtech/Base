@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { installYowtechCompatibility } from '../lib/Socket/yowtech-compat.js'
-import { createCubeLens, cubeLensCleanJid } from '../lib/Utils/cubelens.js'
+import { cubeLens, createCubeLens, cubeLensCleanJid } from '../lib/Utils/cubelens.js'
 
 const fakeSock = (extra = {}) => ({
     ev: new EventEmitter(),
@@ -131,4 +131,35 @@ test('CubeLens compat: manual works, auto event only when enabled, dispose clean
     assert.equal(event.messages[0].command, 'ping')
     assert.equal(event.messages[0].isOwner, true)
     on.yowtech.dispose()
+})
+
+test('CubeLens standalone: mtype parity, no mutation, viewOnce unwrap, helpers need sock', async () => {
+    const rawMsg = {
+        key: { remoteJid: '628123@s.whatsapp.net', id: 'V1', fromMe: false },
+        message: { viewOnceMessageV2: { message: { imageMessage: { caption: '.menu', mimetype: 'image/jpeg' } } } }
+    }
+    const before = structuredClone(rawMsg)
+    const m = await cubeLens(rawMsg)
+    assert.deepEqual(rawMsg, before)
+    assert.notEqual(m, rawMsg)
+    assert.equal(m.rawMessage, rawMsg.message)
+    assert.equal(m.type, 'imageMessage')
+    assert.equal(m.mtype, 'imageMessage')
+    assert.equal(m.isViewOnce, true)
+    assert.equal(m.command, 'menu')
+    assert.throws(() => m.reply('x'), /memerlukan sock/)
+})
+
+test('CubeLens field access has no side effects; prefix alias works', async () => {
+    const sock = fakeSock()
+    const lens = createCubeLens(sock, { prefix: '!' })
+    const m = await lens(raw(
+        { remoteJid: '120363@g.us', participant: '628123:4@s.whatsapp.net', id: 'ABC123', fromMe: false },
+        { conversation: '!menu all' }
+    ))
+    for (const key of Object.keys(m)) void m[key]
+    assert.equal(sock.sent.length, 0)
+    assert.equal(m.sender, '628123@s.whatsapp.net')
+    assert.equal(m.command, 'menu')
+    assert.deepEqual(m.args, ['all'])
 })

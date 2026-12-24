@@ -1,6 +1,8 @@
 export interface CubeLensOptions {
     /** Command prefixes. Default /^[./#!]/ (Conan parity). */
     prefixes?: RegExp | string | string[]
+    /** Alias for prefixes. */
+    prefix?: RegExp | string | string[] | false
     /** Owner numbers/JIDs for isRealOwner. */
     owners?: string | string[]
     /** Delegated owner numbers/JIDs for isOwner. */
@@ -29,6 +31,7 @@ export interface CubeLensQuoted {
     identity: string
     isLid: boolean
     type: string | undefined
+    mtype: string | undefined
     message: any
     msg: any
     mimetype: string
@@ -63,6 +66,7 @@ export interface CubeLensMessage {
     isBaileys: boolean
     pushName: string
     type: string | undefined
+    mtype: string | undefined
     msg: any
     message: any
     rawMessage: any
@@ -107,3 +111,4 @@ export interface CubeLensMessage {
 
 export declare function cubeLensCleanJid(jid: string): string
 export declare function createCubeLens(sock: any, defaults?: CubeLensOptions): (message: any, options?: CubeLensOptions) => Promise<CubeLensMessage>
+export declare const cubeLens: (message: any, options?: CubeLensOptions) => Promise<CubeLensMessage>
