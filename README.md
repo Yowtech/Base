@@ -168,6 +168,29 @@ sock.yowtech.deadEvent()        // { active, suppressed }
 
 Tanpa aktivasi, `sock.ev.emit` tidak disentuh sama sekali.
 
+### stickerAudio (stiker bersuara + normalisasi stiker animasi)
+
+Opt-in, default mati. Mengirim stiker sebagai pesan induk, lalu audio sebagai pesan anak terasosiasi (`associatedChildMessage` + `messageAssociation` tipe `STICKER_ANNOTATION` 11, pola yang sama dengan album/image-poll). Kedua media diunggah terenkripsi lewat pipeline media biasa sebelum apa pun di-relay, jadi kegagalan upload audio tidak meninggalkan stiker setengah terkirim.
+
+```js
+const sock = makeWASocket({ yowtechCompat: { stickerAudio: true } })
+// atau runtime: sock.yowtech.stickerAudio.enable(true)
+
+const { key, sticker, audio } = await sock.yowtech.stickerAudio(
+  chatJid, stickerBuffer, audioBuffer,
+  { seconds: 3 } // opsional: audioMimetype, ptt, messageId, quoted, normalize
+)
+
+// Normalisasi stiker animasi ke 512x512 WebP <= 500KB (sharp, tanpa ffmpeg):
+const normalized = await sock.yowtech.normalizeAnimatedSticker(buffer, {
+  maxBytes: 500 * 1024, // default
+  maxDuration: 10_000   // milidetik, default
+})
+await sock.yowtech.stickerAudio(chatJid, normalized, audioBuffer)
+```
+
+Tanpa aktivasi, `stickerAudio(...)` dan `normalizeAnimatedSticker(...)` melempar error dan perilaku socket tidak berubah. Normalisasi mengekstrak frame per halaman dengan peer opsional `sharp`, lalu menurunkan kualitas/frame-rate secara iteratif sampai muat; stiker animasi hasil normalisasi tetap mendapat `firstFrameLength`/`firstFrameSidecar` saat diunggah. Butuh `sharp` terpasang di SC/panel untuk normalisasi (pengiriman stiker+audio sendiri tidak).
+
 ### AutoLog (`autoLogMessages` + `autoLogMessagesV2Action`)
 
 Opt-in, default mati. `autoLogMessages` mencatat transkrip pesan, `autoLogMessagesV2Action` mencatat tiap action user (pesan, reaksi, edit, hapus, poll-vote, presence, peserta grup, reaksi newsletter):

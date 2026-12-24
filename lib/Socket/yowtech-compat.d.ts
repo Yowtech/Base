@@ -14,6 +14,7 @@ import type {
 import type { CubeLensMessage, CubeLensOptions } from '../Utils/cubelens.js'
 import type { CubeSolver, CubeSolverOptions } from '../Utils/cubesolver.js'
 import type { RememberMedia, RememberMediaOptions } from '../Utils/remember-media.js'
+import type { NormalizeAnimatedStickerOptions, StickerAudioOptions, StickerAudioResult } from '../Utils/sticker-audio.js'
 
 export interface YowtechCompatOptions {
     maxStatuses?: number
@@ -39,6 +40,8 @@ export interface YowtechCompatOptions {
     mediaCache?: boolean | RememberMediaOptions
     /** deadEvent: suppress group-participants.update triggers to SC/user listeners. Default false (opt-in); internal consumers (CubeSolver, AutoLog V2, groupMetadataCache, in-memory store) keep receiving. */
     deadEvent?: boolean
+    /** stickerAudio: sticker + associated audio child (STICKER_ANNOTATION) and normalizeAnimatedSticker. Default false (opt-in); while disabled both throw. */
+    stickerAudio?: boolean
     /** Alias of mediaCache. Default false (opt-in). */
     rememberMedia?: boolean | RememberMediaOptions
     rateLimitMaxEntries?: number
@@ -156,6 +159,15 @@ export interface YowtechCompat {
     mediaCache(options?: boolean | RememberMediaOptions): RememberMedia | any | null
     /** deadEvent: enable (true), disable (false), or query status (no arg). While active, welcome/goodbye/promote/demote triggers are not delivered to SC/user listeners; internal library consumers keep receiving them. */
     deadEvent(options?: boolean): { active: boolean; suppressed: number }
+    /** stickerAudio: send sticker parent + associated audio child (associationType 11). Throws while disabled; enable via yowtechCompat { stickerAudio: true } or stickerAudio.enable(true). */
+    stickerAudio: {
+        (chat: string, stickerBuffer: Buffer | Uint8Array, audioBuffer: Buffer | Uint8Array, options?: StickerAudioOptions): Promise<StickerAudioResult>
+        enable(value?: boolean): { active: boolean }
+        disable(): { active: boolean }
+        status(): { active: boolean }
+    }
+    /** Normalize animated sticker to 512x512 WebP within maxBytes/maxDuration (ms) via sharp, no ffmpeg. Gated by stickerAudio opt-in. */
+    normalizeAnimatedSticker(buffer: Buffer | Uint8Array, options?: NormalizeAnimatedStickerOptions): Promise<Buffer>
     /** Start (options/true) or stop (false) antiDeleteVault. Returns the bounded instance. */
     antiDeleteVault(options?: boolean | Record<string, any>): any
     /** Start (options/true) or stop (false) groupMetadataCache. Returns the bounded instance. */

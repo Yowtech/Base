@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Sistem opt-in `stickerAudio`: stiker bersuara lewat pesan induk `stickerMessage` + anak audio `associatedChildMessage` dengan `messageAssociation` tipe `STICKER_ANNOTATION` (11), mengikuti pola asosiasi album/image-poll; kedua media diunggah terenkripsi sebelum relay. API `sock.yowtech.stickerAudio(chat, stickerBuffer, audioBuffer, options?)`, default mati — aktifkan lewat `yowtechCompat: { stickerAudio: true }` atau `sock.yowtech.stickerAudio.enable(true)`, pemanggilan saat mati melempar error.
+- Sistem opt-in `normalizeAnimatedSticker(buffer, { maxBytes, maxDuration })`: normalisasi stiker animasi ke 512x512 WebP muat `maxBytes` (default 500KB) dan `maxDuration` ms (default 10000) memakai ekstraksi frame per halaman `sharp` + encode WebP animasi, tanpa ffmpeg; kualitas/frame-rate diturunkan iteratif, frame/durasi dibatasi, dan sidecar frame pertama tetap terpasang saat hasil normalisasi diunggah.
+
 ## 2.2.2-mv
 
 - Sistem opt-in `deadEvent`: saklar global default mati; saat aktif trigger `group-participants.update` (welcome/goodbye/promote/demote) tidak disampaikan ke listener SC/user, sementara konsumen internal (CubeSolver, AutoLog V2, groupMetadataCache, in-memory store) tetap menerima agar state library tetap benar. API `yowtechCompat: { deadEvent: true }` dan `sock.yowtech.deadEvent(true|false)`; tanpa argumen mengembalikan status `{ active, suppressed }`.
