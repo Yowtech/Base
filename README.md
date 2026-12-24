@@ -120,10 +120,39 @@ sock.ev.on('yowtech.cubelens', ({ messages }) => { /* m[] siap pakai */ })
 
 Default mati: tanpa `yowtechCompat.cubeLens`, tidak ada serialisasi otomatis dan perilaku socket tidak berubah. Role partner/premium tidak dibaca dari database — isi lewat opsi `owners`/`premium`/`roles` (array atau callback). Metadata grup (isAdmin/isBotAdmin) hanya bila opsi `groupMetadata: 'cache' | 'fetch'` dipilih.
 
-### CubeSolver
+### CubeSolver (peta identitas LID ↔ nomor)
 
-`cubeSolver` adalah peta identitas LID<->nomor pasangan CubeLens. Aktifkan lewat `yowtechCompat: { cubeSolver: true }` atau `sock.yowtech.cubeSolver(true)`; ia belajar dari pasangan alt yang diset server di key pesan, lalu pengirim yang hanya membawa LID tetap ter-resolve jadi nomor `62...` di `m.number`/`mentionedNumber`/`quoted.number` tanpa fetch metadata. Pasangan tidak valid dan konflik ditolak (anti-racun), peta bounded LRU (`maxEntries` default 5000) + TTL, dan `mentionJid(target)`/`mentions([...])` memberi JID mention yang benar. Default mati: tanpa opt-in tidak ada listener dan CubeLens berperilaku seperti sebelumnya.
+Pasangan CubeLens: CubeLens membaca satu pesan, CubeSolver mengingat pasangan identitas antar-pesan. Sekali WhatsApp mengirim pasangan LID + nomor (`participantAlt`/`remoteJidAlt`), pasangan itu dipelajari; pesan berikutnya yang hanya membawa LID tetap ter-resolve ke nomor 62 asli di `m.number`/`m.phone`/`m.mentionedNumber`/`m.quoted.number`. Nomor tidak pernah dikarang — LID yang belum pernah berpasangan tetap fallback ke ID LID.
 
+```js
+const sock = makeWASocket({
+  yowtechCompat: {
+    cubeSolver: true,                 // atau { maxEntries, ttlMs }
+    cubeLens: { auto: true, owners: ['6281234567890'] }
+    // alternatif: cubeLens: { auto: true, solver: true }
+  }
+})
+sock.yowtech.cubeSolver.resolve('123456@lid')   // nomor bila sudah dipelajari
+sock.yowtech.cubeSolver.numberFor('123456@lid')
+sock.yowtech.cubeSolver.jidFor('123456@lid')    // JID nomor bila dikenal, LID tetap LID bila tidak
+sock.yowtech.cubeSolver(false)                  // matikan + lepas listener
+```
+
+Default mati: tanpa aktivasi tidak ada listener dan CubeLens berperilaku persis seperti sebelumnya. Instance per-socket, bounded (`maxEntries` default 10000 LRU, `ttlMs` default 30 hari), device suffix dibuang.
+
+### MediaCache (memori media mentah)
+
+Mengingat media masuk bentuk aslinya supaya unduhan quoted/view-once tetap bisa jalan walau WhatsApp menghapus `url`/`directPath` dari `quotedMessage`. Opt-in, per-socket (bukan global), bounded (default 300 entri / TTL 24 jam, seperti Conan), thumbnail berat dibuang, kunci chat+id termasuk bentuk alt JID (LID/nomor).
+
+```js
+const sock = makeWASocket({ yowtechCompat: { mediaCache: true } })
+// media masuk otomatis diingat; saat reply/quoted:
+const entry = sock.yowtech.mediaCache.recall(chatJid, stanzaId, altChatJid)
+if (entry) { /* entry.message siap diunduh, entry.viewOnce */ }
+sock.yowtech.mediaCache(false)                  // matikan + lepas listener
+```
+
+Default mati: tanpa aktivasi tidak ada listener dan tidak ada media yang ditahan di memori.
 
 ### AutoLog (`autoLogMessages` + `autoLogMessagesV2Action`)
 
