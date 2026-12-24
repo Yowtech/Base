@@ -142,3 +142,99 @@ test('autoLog v1+v2 via sock.yowtech: default OFF writes nothing, opt-in works, 
     assert.equal(sock.ev.listenerCount('group-participants.update'), 0)
     await rm(dir, { recursive: true, force: true })
 })
+
+test('autoLog review fixes: unknown scope, stem collisions, log injection', async () => {
+    assert.equal(classifyAutoLogScope('123@bot'), 'unknown')
+    assert.equal(classifyAutoLogScope('123@hosted'), 'unknown')
+    assert.equal(classifyAutoLogScope('no-at-sign'), 'unknown')
+    assert.equal(classifyAutoLogScope(''), 'unknown')
+    assert.equal(classifyAutoLogScope('6281@c.us'), 'private')
+    // sanitization collisions get distinct hash-suffixed stems
+    assert.notEqual(autoLogChatFileStem('a/b@g.us'), autoLogChatFileStem('a_b@g.us'))
+    assert.notEqual(autoLogChatFileStem('123.lid@s.whatsapp.net'), autoLogChatFileStem('123@lid'))
+    const longA = `${'1'.repeat(130)}a@g.us`, longB = `${'1'.repeat(130)}b@g.us`
+    assert.notEqual(autoLogChatFileStem(longA), autoLogChatFileStem(longB))
+    assert.equal(autoLogChatFileStem('6281@s.whatsapp.net'), '6281')
+    assert.equal(autoLogChatFileStem('123@lid'), '123.lid')
+
+    const dir = await mkdtemp(join(tmpdir(), 'yowtech-logfix-'))
+    const log = createAutoLogMessagesV2Action({ dir, flushMs: 0 })
+    log.handleMessage(msg('123@bot', 'u1', { conversation: 'dari domain asing' }, { pushName: 'Evil\n[forged] line' }))
+    log.handleMessage(msg('6281@s.whatsapp.net', 'p1', { conversation: 'halo\r\n[private] [message] palsu\u0007\u2028baris' }, { pushName: 'A\nB' }))
+    await log.stop()
+    const unknown = await readFile(join(dir, 'unknown', `${autoLogChatFileStem('123@bot')}.txt`), 'utf8')
+    assert.match(unknown, /\[unknown\] \[message\].*dari domain asing/)
+    assert.equal(unknown.trim().split('\n').length, 1, 'pushName newline cannot forge a line')
+    const priv = await readFile(join(dir, 'private', '6281.txt'), 'utf8')
+    assert.equal(priv.trim().split('\n').length, 1, 'body/control chars cannot forge a line')
+    assert.ok(!priv.includes('\u0007') && !priv.includes('\u2028'))
+    await rm(dir, { recursive: true, force: true })
+})
+
+test('autoLog review fixes: tail rotation + strict burst bounds', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'yowtech-logrot-'))
+    const { mkdir, writeFile, stat } = await import('node:fs/promises')
+    await mkdir(join(dir, 'messages', 'group'), { recursive: true })
+    const big = Array.from({ length: 2000 }, (_, i) => `baris lama ${i} ${'x'.repeat(40)}`).join('\n') + '\n'
+    await writeFile(join(dir, 'messages', 'group', '999.txt'), big)
+    const logger = createAutoLogMessages({ path: join(dir, 'messages.txt'), flushMs: 0, maxBytes: 4096 })
+    logger.log(msg('999@g.us', 'g1', { conversation: 'baris baru sesudah rotasi' }, { participant: '6281@s.whatsapp.net' }))
+    await logger.stop()
+    const rotated = await readFile(join(dir, 'messages', 'group', '999.txt'), 'utf8')
+    assert.ok(Buffer.byteLength(rotated) <= 4096, `rotated size ${Buffer.byteLength(rotated)}`)
+    assert.match(rotated, /baris baru sesudah rotasi/)
+    assert.match(rotated, /baris lama 1999/, 'tail preserved')
+    assert.ok(!rotated.includes('baris lama 0 '), 'head dropped')
+    assert.ok(logger.stats().rotations >= 1)
+
+    // burst: many chats at once, bounds strict at rest
+    const burst = createAutoLogMessages({ path: join(dir, 'burst.txt'), flushMs: 0, maxFiles: 3, maxTotalBytes: 2048, maxBytes: 1024 })
+    for (let i = 0; i < 12; i++) {
+        burst.log(msg(`${1000 + i}@g.us`, `b${i}`, { conversation: `burst ${i} ${'y'.repeat(80)}` }, { participant: '6281@s.whatsapp.net' }))
+    }
+    await burst.stop()
+    const names = await readdir(join(dir, 'burst', 'group'))
+    assert.ok(names.length <= 3, `maxFiles strict: ${names.length}`)
+    let total = 0
+    for (const name of names) total += (await stat(join(dir, 'burst', 'group', name))).size
+    assert.ok(total <= 2048, `maxTotalBytes strict: ${total}`)
+    await rm(dir, { recursive: true, force: true })
+})
+
+test('autoLog review fixes: toggle race replace/disable/enable/dispose', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'yowtech-logtoggle-'))
+    const sock = fakeSock()
+    installYowtechCompatibility(sock)
+    const opts = { path: join(dir, 'messages.txt'), flushMs: 5 }
+    sock.yowtech.autoLogMessages(opts)
+    sock.ev.emit('messages.upsert', { messages: [msg('6281@s.whatsapp.net', 'a', { conversation: 'satu' })] })
+    // replace before previous flush fires, then disable+enable rapidly
+    sock.yowtech.autoLogMessages(opts)
+    sock.ev.emit('messages.upsert', { messages: [msg('6281@s.whatsapp.net', 'b', { conversation: 'dua' })] })
+    const disabling = sock.yowtech.autoLogMessages(false)
+    sock.yowtech.autoLogMessages(opts)
+    sock.ev.emit('messages.upsert', { messages: [msg('6281@s.whatsapp.net', 'c', { conversation: 'tiga' })] })
+    await disabling
+    const stopped = await sock.yowtech.autoLogMessages(false)
+    assert.ok(stopped.written >= 1)
+    const content = await readFile(join(dir, 'messages', 'private', '6281.txt'), 'utf8')
+    for (const word of ['satu', 'dua', 'tiga']) {
+        assert.equal(content.split(word).length - 1, 1, `${word} exactly once`)
+    }
+    const capturedToggle = sock.yowtech.autoLogMessages
+    sock.yowtech.dispose()
+    assert.equal(sock.ev.listenerCount('messages.upsert'), 0)
+    // captured toggle after dispose must not resurrect a logger/listeners
+    assert.equal(capturedToggle(opts), null)
+    assert.equal(sock.ev.listenerCount('messages.upsert'), 0)
+    await rm(dir, { recursive: true, force: true })
+})
+
+test('autoLog docs describe per-ID layout, bounds, unknown bucket', async () => {
+    const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8')
+    const changelog = await readFile(new URL('../CHANGELOG.md', import.meta.url), 'utf8')
+    assert.match(readme, /unknown\/<id>\.txt/)
+    assert.match(readme, /maxFiles/)
+    assert.match(readme, /logs\/messages\/group\/<groupId>\.txt/)
+    assert.match(changelog, /bucket `unknown\/`/)
+})

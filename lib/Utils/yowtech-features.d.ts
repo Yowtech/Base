@@ -104,11 +104,11 @@ export interface YowtechAuthHealth {
 /** Redacted creds-only health summary (booleans only, no JID/secrets). */
 export declare function describeAuthCreds(authState: any): YowtechAuthHealth
 
-export type YowtechAutoLogScope = 'private' | 'group' | 'status' | 'newsletter' | 'broadcast'
+export type YowtechAutoLogScope = 'private' | 'group' | 'status' | 'newsletter' | 'broadcast' | 'unknown'
 export declare const AUTO_LOG_SCOPES: YowtechAutoLogScope[]
 export declare function classifyAutoLogScope(remoteJid: string, message?: any): YowtechAutoLogScope
 export declare function autoLogScopePath(basePath: string, scope: YowtechAutoLogScope): string
-/** Safe per-chat file stem for a chat JID (device stripped, LID marked, no separators). */
+/** Safe per-chat file stem for a chat JID (device stripped, LID marked, no separators; sanitized/ambiguous ids get a hash suffix so distinct chats cannot collide). */
 export declare function autoLogChatFileStem(chatJid: string): string
 
 export interface YowtechAutoLogMessages {
@@ -123,10 +123,10 @@ export interface YowtechAutoLogMessages {
     log(message: any): boolean
     flush(): Promise<void>
     stop(): Promise<void>
-    stats(): { path: string; paths: Record<YowtechAutoLogScope, string>; rootDir: string; maxBytes: number; maxFiles: number; maxTotalBytes: number; sizes: Record<string, number | null>; files: number; totalBytes: number; pruned: number; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
+    stats(): { path: string; paths: Record<YowtechAutoLogScope, string>; rootDir: string; maxBytes: number; maxFiles: number; maxTotalBytes: number; sizes: Record<string, number | null>; files: number; totalBytes: number; pruned: number; prunedQueued: number; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
 }
 
-/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Per-chat files: `path` stem is the root dir (logs/messages/private/<number>.txt, logs/messages/group/<groupId>.txt, ...). Bounds: per-file ring maxBytes (5MB), maxFiles (500), maxTotalBytes (100MB), queue maxQueueBytes (1MB). */
+/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Per-chat files: `path` stem is the root dir (logs/messages/private/<number>.txt, logs/messages/group/<groupId>.txt, logs/messages/status/<poster>.txt, logs/messages/newsletter/<id>.txt, logs/messages/broadcast/<id>.txt, logs/messages/unknown/<id>.txt for unrecognized domains — never silently private). One line per message, control characters stripped. Bounds strict under burst: per-file ring maxBytes (5MB), maxFiles (500), maxTotalBytes (100MB), queue maxQueueBytes (1MB). */
 export declare function createAutoLogMessages(options?: {
     path?: string
     maxBytes?: number
@@ -158,10 +158,10 @@ export interface YowtechAutoLogMessagesV2Action {
     handleNewsletterReaction(event: any): boolean
     flush(): Promise<void>
     stop(): Promise<void>
-    stats(): { dir: string; paths: Record<YowtechAutoLogScope, string>; rootDir: string; maxBytes: number; maxFiles: number; maxTotalBytes: number; sizes: Record<string, number | null>; files: number; totalBytes: number; pruned: number; queued: number; written: number; dropped: number; byAction: Record<string, number>; rotations: number; lastError: string | null; stopped: boolean }
+    stats(): { dir: string; paths: Record<YowtechAutoLogScope, string>; rootDir: string; maxBytes: number; maxFiles: number; maxTotalBytes: number; sizes: Record<string, number | null>; files: number; totalBytes: number; pruned: number; prunedQueued: number; queued: number; written: number; dropped: number; byAction: Record<string, number>; rotations: number; lastError: string | null; stopped: boolean }
 }
 
-/** Opt-in per-action logger, default OFF. Per-chat files under `dir` (private/<number>.txt, group/<groupId>.txt, ...). Bounds: per-file ring maxBytes (5MB), maxFiles (500), maxTotalBytes (100MB), queue maxQueueBytes (1MB). */
+/** Opt-in per-action logger, default OFF. Per-chat files under `dir` (private/<number>.txt, group/<groupId>.txt, status/<poster>.txt, newsletter/<id>.txt, broadcast/<id>.txt, unknown/<id>.txt for unrecognized domains — never silently private). One line per action, control characters stripped. Bounds strict under burst: per-file ring maxBytes (5MB), maxFiles (500), maxTotalBytes (100MB), queue maxQueueBytes (1MB). */
 export declare function createAutoLogMessagesV2Action(options?: {
     dir?: string
     maxBytes?: number

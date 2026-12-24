@@ -98,6 +98,25 @@ await sock.sendMessage(jid, { text: 'Pesan tanpa salinan ke perangkat tertaut' }
 
 Tanpa opsi ini perilaku sebelumnya dipertahankan. Opsi diteruskan melalui jalur album media dan retry terkait. Chat ke akun sendiri tetap diperlakukan sebagai self-chat.
 
+### AutoLog (`autoLogMessages` + `autoLogMessagesV2Action`)
+
+Opt-in, default mati. `autoLogMessages` mencatat transkrip pesan, `autoLogMessagesV2Action` mencatat tiap action user (pesan, reaksi, edit, hapus, poll-vote, presence, peserta grup, reaksi newsletter):
+
+```js
+const sock = makeWASocket({
+  yowtechCompat: {
+    autoLogMessages: { path: 'logs/messages.txt' },
+    autoLogMessagesV2Action: { dir: 'logs/actions' }
+  }
+})
+// atau runtime: sock.yowtech.autoLogMessages({ path: 'logs/messages.txt' })
+// matikan: await sock.yowtech.autoLogMessages(false)
+```
+
+File dipisah per scope **dan per ID chat** — tiap grup dan tiap private file sendiri, tidak campur: `logs/messages/private/<nomor>.txt`, `logs/messages/group/<groupId>.txt`, `logs/messages/status/<poster>.txt`, `logs/messages/newsletter/<id>.txt`, `logs/messages/broadcast/<id>.txt` (V2 sama di bawah `logs/actions/`). Domain chat yang tidak dikenali masuk bucket `unknown/<id>.txt`, tidak pernah diam-diam dianggap private. ID yang harus disanitasi mendapat sufiks hash agar dua chat berbeda tidak tabrakan jadi satu file. Satu action = satu baris fisik; karakter kontrol di pushName/ringkasan/ID dibuang.
+
+Bounded dan ketat walau burst: ring per file `maxBytes` (default 5MB, rotasi tail-read), maksimal `maxFiles` file (default 500) dan `maxTotalBytes` total (default 100MB) — file tertua di-prune duluan, baris antre file yang ter-prune dibuang dan terhitung di `stats().prunedQueued`; antrean memori dibatasi `maxQueueBytes` (default 1MB). Toggle enable/disable/dispose terserialisasi agar tidak ada baris hilang/dobel atau listener/timer bocor.
+
 ### Status
 
 ```js
