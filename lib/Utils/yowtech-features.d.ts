@@ -107,7 +107,6 @@ export declare function describeAuthCreds(authState: any): YowtechAuthHealth
 export type YowtechAutoLogScope = 'private' | 'group' | 'status' | 'newsletter' | 'broadcast' | 'unknown'
 export declare const AUTO_LOG_SCOPES: YowtechAutoLogScope[]
 export declare function classifyAutoLogScope(remoteJid: string, message?: any): YowtechAutoLogScope
-export declare function autoLogScopePath(basePath: string, scope: YowtechAutoLogScope): string
 /** Safe per-chat file stem for a chat JID (device stripped, LID marked, no separators; sanitized/ambiguous ids get a hash suffix so distinct chats cannot collide). */
 export declare function autoLogChatFileStem(chatJid: string): string
 

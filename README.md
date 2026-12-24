@@ -98,6 +98,28 @@ await sock.sendMessage(jid, { text: 'Pesan tanpa salinan ke perangkat tertaut' }
 
 Tanpa opsi ini perilaku sebelumnya dipertahankan. Opsi diteruskan melalui jalur album media dan retry terkait. Chat ke akun sendiri tetap diperlakukan sebagai self-chat.
 
+### CubeLens (serializer bawaan)
+
+Serializer pesan khas Yowtech, bentuk `m` seperti sistem Conan, supaya plugin tidak parsing nomor/sender/target sendiri-sendiri. Panggilan manual selalu eksplisit; serialisasi otomatis hanya bila diaktifkan:
+
+```js
+const m = await sock.yowtech.cubeLens(rawMessage, {
+  owners: ['6281234567890'],
+  prefixes: /^[./#!]/
+})
+m.number        // nomor bersih pengirim (LID dipasangkan ke nomor bila alt tersedia)
+m.sender        // JID bersih tanpa device suffix
+m.mentionedNumber
+m.quoted?.number
+m.isCmd; m.command; m.args
+await m.reply('halo')
+
+// otomatis: yowtechCompat: { cubeLens: true } atau { cubeLens: { auto: true, owners: [...] } }
+sock.ev.on('yowtech.cubelens', ({ messages }) => { /* m[] siap pakai */ })
+```
+
+Default mati: tanpa `yowtechCompat.cubeLens`, tidak ada serialisasi otomatis dan perilaku socket tidak berubah. Role partner/premium tidak dibaca dari database — isi lewat opsi `owners`/`premium`/`roles` (array atau callback). Metadata grup (isAdmin/isBotAdmin) hanya bila opsi `groupMetadata: 'cache' | 'fetch'` dipilih.
+
 ### AutoLog (`autoLogMessages` + `autoLogMessagesV2Action`)
 
 Opt-in, default mati. `autoLogMessages` mencatat transkrip pesan, `autoLogMessagesV2Action` mencatat tiap action user (pesan, reaksi, edit, hapus, poll-vote, presence, peserta grup, reaksi newsletter):
@@ -194,25 +216,11 @@ Pemanggilan `sendStatus({ resolveServerId: true })` menunggu ID server hingga 8 
 
 Helper `sock.yowtech` bersifat opt-in; gunakan target eksplisit untuk aksi massal dan jangan meneruskan blocklist atau status privat ke chat lain tanpa persetujuan pemilik data.
 
-### `cubeLens` (serializer opt-in gaya Conan)
-
-`sock.yowtech.cubeLens(message)` mengubah WAMessage mentah jadi `m` seperti serializer Conan (`Cube/Lib/serialize`), jadi base bot tidak perlu membawa serializer sendiri:
-
-```js
-sock.ev.on('messages.upsert', ({ messages }) => {
-    const m = sock.yowtech.cubeLens(messages[0])
-    if (m.isCmd) console.log(m.command, m.args, 'dari', m.sender, 'di', m.chat)
-    if (m.quoted) console.log('mengutip:', m.quoted.text)
-})
-```
-
-Field-nya: `id`, `chat`, `sender`/`senderAlt`/`number`/`phone`, `fromMe`, `isGroup`/`isStatus`/`isNewsletter`, `pushName`, `type`/`mtype`, `msg`, `message` (wrapper ephemeral/viewOnce dibuka), `rawMessage`, `isViewOnce`, `body`/`text`, `timestamp`, `contextInfo`, `mentionedJid`/`mentionedNumber`, `mimetype`, flag media (`isImage`/`isVideo`/`isAudio`/`isSticker`/`isDocument`), parsing command (`isCmd`/`prefix`/`command`/`args`/`arg`, prefix bisa diatur atau dimatikan lewat opsi), dan `quoted` (dengan field sejenis). Helper `download()`, `reply()`, `react()`, `send()`, `sendReply()`, `delete()` hanya bekerja saat dipanggil eksplisit. CubeLens murni dan sinkron: tidak memasang listener, tidak mengubah pesan asli, tidak menyimpan cache, dan mengakses field apa pun tidak memicu unduhan/kiriman. Ekspor standalone `cubeLens`/`createCubeLens` juga tersedia dari paket.
-
 ### `mediaSizeGuard` dan `stanzaSizeMonitor` (opt-in)
 
 Keduanya default mati; aktifkan lewat `sock.yowtech.mediaSizeGuard({ maxBytes })` / `sock.yowtech.stanzaSizeMonitor({ maxBytes })`.
 
-Perlindungan unduhan `mediaSizeGuard` hanya berlaku lewat entry point yang dijaga: `guard.download(message, type, options)` dan, bila ada di socket, `sock.downloadMediaMessage` yang terbungkus guard. Memanggil ekspor standalone `downloadMediaMessage` langsung **tidak** tercakup batas guard. Mode stream dijaga penghitung byte yang memutus aliran saat melewati batas, jadi deklarasi `fileLength` kecil yang bohong tidak bisa mengalir melewati batas; unggahan lewat `sock.waUploadToServer` yang terbungkus ditolak sebelum jalan bila oversize atau ukurannya tidak bisa dipastikan (fail-closed, kecuali `failOpen: true` dipilih sadar). Pengecualian yang dinyatakan: unggahan internal `sendMessage` (buffer/URL/stream media) tidak melewati `sock.waUploadToServer` terbungkus, jadi **tidak** tercakup batas guard — jalur itu hanya dijaga cap bawaan library, bukan `maxBytes` guard.
+Perlindungan unduhan `mediaSizeGuard` hanya berlaku lewat entry point yang dijaga: `guard.download(message, type, options)` dan, bila ada di socket, `sock.downloadMediaMessage` yang terbungkus guard. Memanggil ekspor standalone `downloadMediaMessage` langsung **tidak** tercakup batas guard. Mode stream dijaga penghitung byte yang memutus aliran saat melewati batas, jadi deklarasi `fileLength` kecil yang bohong tidak bisa mengalir melewati batas; unggahan lewat `sock.waUploadToServer` yang terbungkus ditolak sebelum jalan bila oversize atau ukurannya tidak bisa dipastikan (fail-closed, kecuali `failOpen: true` dipilih sadar). Pengecualian yang disadari: unggahan media internal di dalam `sock.sendMessage` tidak melewati `waUploadToServer` terbungkus, jadi **tidak** tercakup batas guard — guard hanya menegakkan batas pada entry point yang disebut di atas.
 
 `stanzaSizeMonitor` hanya mengamati dan mencatat ringkas (tanpa isi stanza): stanza keluar lewat `sendNode` diestimasi dengan early-exit, frame masuk mentah diukur persis dari `byteLength`-nya. Ia tidak memblokir apa pun.
 

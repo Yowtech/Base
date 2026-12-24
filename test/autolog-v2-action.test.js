@@ -9,7 +9,6 @@ import {
     createAutoLogMessages,
     createAutoLogMessagesV2Action,
     classifyAutoLogScope,
-    autoLogScopePath,
     autoLogChatFileStem
 } from '../lib/Utils/yowtech-features.js'
 
@@ -19,15 +18,13 @@ const msg = (remoteJid, id, message, extra = {}) => ({
     pushName: extra.pushName, messageTimestamp: 1797840000, message
 })
 
-test('classifyAutoLogScope + autoLogScopePath', () => {
+test('classifyAutoLogScope + autoLogChatFileStem', () => {
     assert.equal(classifyAutoLogScope('6281@s.whatsapp.net'), 'private')
     assert.equal(classifyAutoLogScope('123@lid'), 'private')
     assert.equal(classifyAutoLogScope('123@g.us'), 'group')
     assert.equal(classifyAutoLogScope('status@broadcast'), 'status')
     assert.equal(classifyAutoLogScope('123@newsletter'), 'newsletter')
     assert.equal(classifyAutoLogScope('123@broadcast'), 'broadcast')
-    assert.equal(autoLogScopePath('logs/messages.txt', 'group'), 'logs/messages/group')
-    assert.equal(autoLogScopePath('logs/messages', 'private'), 'logs/messages/private')
     assert.equal(autoLogChatFileStem('6281:12@s.whatsapp.net'), '6281')
     assert.equal(autoLogChatFileStem('123@lid'), '123.lid')
     assert.equal(autoLogChatFileStem('120363@g.us'), '120363')
@@ -237,4 +234,33 @@ test('autoLog docs describe per-ID layout, bounds, unknown bucket', async () => 
     assert.match(readme, /maxFiles/)
     assert.match(readme, /logs\/messages\/group\/<groupId>\.txt/)
     assert.match(changelog, /bucket `unknown\/`/)
+})
+
+test('autolog listeners are lazy: nothing attached while disabled', async () => {
+    const { EventEmitter } = await import('node:events')
+    const { mkdtemp, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { installYowtechCompatibility } = await import('../lib/Socket/yowtech-compat.js')
+    const features = await import('../lib/Utils/yowtech-features.js')
+    assert.equal('autoLogScopePath' in features, false)
+    const dir = await mkdtemp(join(tmpdir(), 'yowtech-lazy-'))
+    const sock = { ev: new EventEmitter(), sendMessage: async () => ({}) }
+    installYowtechCompatibility(sock)
+    const count = name => sock.ev.listenerCount(name)
+    const baseUpsert = count('messages.upsert')
+    assert.equal(count('messages.reaction'), 0)
+    assert.equal(count('newsletter.reaction'), 0)
+    sock.yowtech.autoLogMessages({ path: join(dir, 'messages.txt'), flushMs: 0 })
+    assert.equal(count('messages.upsert'), baseUpsert + 1)
+    sock.yowtech.autoLogMessagesV2Action({ dir: join(dir, 'actions'), flushMs: 0 })
+    assert.equal(count('messages.reaction'), 1)
+    assert.equal(count('newsletter.reaction'), 1)
+    await sock.yowtech.autoLogMessages(false)
+    await sock.yowtech.autoLogMessagesV2Action(false)
+    assert.equal(count('messages.upsert'), baseUpsert)
+    assert.equal(count('messages.reaction'), 0)
+    assert.equal(count('newsletter.reaction'), 0)
+    sock.yowtech.dispose()
+    await rm(dir, { recursive: true, force: true })
 })

@@ -11,7 +11,7 @@ import type {
     YowtechPresenceDiary,
     YowtechPresenceSummary
 } from '../Utils/yowtech-features.js'
-import type { CubeLens } from '../Utils/cube-lens.js'
+import type { CubeLensMessage, CubeLensOptions } from '../Utils/cubelens.js'
 
 export interface YowtechCompatOptions {
     maxStatuses?: number
@@ -29,6 +29,8 @@ export interface YowtechCompatOptions {
     viewOnceAuto?: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }
     /** Opt-in whitelist-only presence diary. Default false. */
     presenceDiary?: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }
+    /** CubeLens serializer defaults; true or { auto: true } also enables yowtech.cubelens events. Default false. */
+    cubeLens?: boolean | CubeLensOptions
     rateLimitMaxEntries?: number
     /** Opt-in whitelist feature. Default false. */
     antiDeleteVault?: boolean | Record<string, any>
@@ -129,8 +131,6 @@ export interface YowtechCompat {
     /** Start (options/true) or stop (false) the txt transcript log. */
     autoLogMessages(options?: boolean | { path?: string; maxBytes?: number; maxFiles?: number; maxTotalBytes?: number; maxQueueBytes?: number; flushMs?: number; exclude?: string[] }): YowtechAutoLogMessages | Promise<any> | null
     /** Start (options/true) or stop (false) the per-action scope-separated log. */
-    /** Conan-style serializer: cubeLens(message) -> m. Pure, no listener, original untouched. */
-    cubeLens: CubeLens
     autoLogMessagesV2Action(options?: boolean | { dir?: string; maxBytes?: number; maxFiles?: number; maxTotalBytes?: number; maxQueueBytes?: number; flushMs?: number; exclude?: string[]; actions?: YowtechAutoLogAction[] }): YowtechAutoLogMessagesV2Action | Promise<any> | null
     /** Start (options with whitelist) or stop (false) the silent View Once saver. Emits yowtech.viewonce on save. */
     viewOnceAuto(options: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }): YowtechViewOnceAuto | Promise<any> | null
@@ -138,6 +138,8 @@ export interface YowtechCompat {
     presenceDiary(options: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }): YowtechPresenceDiary | any | null
     /** Active-hour summary + predicted peak hour for a whitelisted contact. */
     presenceSummary(jid: string): YowtechPresenceSummary
+    /** CubeLens: serialize a raw message into a clean Conan-style m. */
+    cubeLens(message: any, options?: CubeLensOptions): Promise<CubeLensMessage>
     /** Start (options/true) or stop (false) antiDeleteVault. Returns the bounded instance. */
     antiDeleteVault(options?: boolean | Record<string, any>): any
     /** Start (options/true) or stop (false) groupMetadataCache. Returns the bounded instance. */
