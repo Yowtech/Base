@@ -1,8 +1,8 @@
-import type { CubeSolver, CubeSolverOptions } from './cubesolver.js'
+import type { CubeSolver } from './cubesolver.js'
 
 export interface CubeLensOptions {
-    /** CubeSolver instance, true/options to enable via compat, or false to disable. */
-    solver?: CubeSolver | CubeSolverOptions | boolean
+    /** CubeSolver instance (or getter) resolving LID-only identities to numbers. */
+    solver?: CubeSolver | (() => CubeSolver | null) | null
     /** Command prefixes. Default /^[./#!]/ (Conan parity). */
     prefixes?: RegExp | string | string[]
     /** Alias for prefixes. */
