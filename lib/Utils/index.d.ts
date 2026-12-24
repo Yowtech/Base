@@ -52,3 +52,5 @@ export { MessageFramework, createMessageFramework } from "./message-framework.js
 export * from "./chat-theme.js";
 export * from "./bloks-widget.js";
 export * from "./interactive-builder.js";
+export * from "./cubelens.js";
+export * from "./cubesolver.js";

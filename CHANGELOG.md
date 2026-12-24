@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sistem opt-in `cubeSolver`: peta identitas LID<->nomor (JidResolver+MentionJid Conan) pasangan CubeLens, default mati; belajar hanya dari pasangan alt yang diset server di key pesan (bukan isi/contextInfo pengirim), pasangan tidak valid dan konflik ditolak agar peta tidak diracuni, bounded LRU + TTL, tanpa fetch metadata otomatis. Bila aktif, CubeLens menyelesaikan pengirim LID-only menjadi nomor 62... di `m.number`.
+
 - Sistem opt-in `cubeLens`: serializer pesan bawaan Yowtech bentuk `m` seperti Conan (sender/target LID-vs-nomor bersih, mention/quote, parsing command, helper reply/react/download), default mati; serialisasi otomatis lewat event `yowtech.cubelens` hanya bila diaktifkan, role owner/premium dari opsi/callback tanpa akses database.
 
 - Sistem opt-in `mediaSizeGuard`: gerbang ukuran media download/upload, default mati. Perlindungan unduhan hanya lewat `guard.download(...)` dan `sock.downloadMediaMessage` yang terbungkus; ekspor standalone `downloadMediaMessage` tidak tercakup batas guard. Mode stream diputus penghitung byte saat melewati batas (deklarasi kecil yang bohong tertahan), deklarasi hilang/invalid dan plain Long ditangani strict, unggahan fail-closed bila ukuran tidak bisa dipastikan.

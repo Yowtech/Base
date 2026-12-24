@@ -120,6 +120,11 @@ sock.ev.on('yowtech.cubelens', ({ messages }) => { /* m[] siap pakai */ })
 
 Default mati: tanpa `yowtechCompat.cubeLens`, tidak ada serialisasi otomatis dan perilaku socket tidak berubah. Role partner/premium tidak dibaca dari database — isi lewat opsi `owners`/`premium`/`roles` (array atau callback). Metadata grup (isAdmin/isBotAdmin) hanya bila opsi `groupMetadata: 'cache' | 'fetch'` dipilih.
 
+### CubeSolver
+
+`cubeSolver` adalah peta identitas LID<->nomor pasangan CubeLens. Aktifkan lewat `yowtechCompat: { cubeSolver: true }` atau `sock.yowtech.cubeSolver(true)`; ia belajar dari pasangan alt yang diset server di key pesan, lalu pengirim yang hanya membawa LID tetap ter-resolve jadi nomor `62...` di `m.number`/`mentionedNumber`/`quoted.number` tanpa fetch metadata. Pasangan tidak valid dan konflik ditolak (anti-racun), peta bounded LRU (`maxEntries` default 5000) + TTL, dan `mentionJid(target)`/`mentions([...])` memberi JID mention yang benar. Default mati: tanpa opt-in tidak ada listener dan CubeLens berperilaku seperti sebelumnya.
+
+
 ### AutoLog (`autoLogMessages` + `autoLogMessagesV2Action`)
 
 Opt-in, default mati. `autoLogMessages` mencatat transkrip pesan, `autoLogMessagesV2Action` mencatat tiap action user (pesan, reaksi, edit, hapus, poll-vote, presence, peserta grup, reaksi newsletter):
