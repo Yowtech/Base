@@ -120,11 +120,53 @@ sock.ev.on('yowtech.cubelens', ({ messages }) => { /* m[] siap pakai */ })
 
 Default mati: tanpa `yowtechCompat.cubeLens`, tidak ada serialisasi otomatis dan perilaku socket tidak berubah. Role partner/premium tidak dibaca dari database — isi lewat opsi `owners`/`premium`/`roles` (array atau callback). Metadata grup (isAdmin/isBotAdmin) hanya bila opsi `groupMetadata: 'cache' | 'fetch'` dipilih.
 
-### CubeSolver + rememberMedia (MediaCache)
+### CubeSolver (peta identitas LID ↔ nomor)
 
-`cubeSolver` adalah peta identitas LID<->nomor pasangan CubeLens. Aktifkan lewat `yowtechCompat: { cubeSolver: true }` atau `sock.yowtech.cubeSolver(true)`; ia belajar dari pasangan alt yang diset server di key pesan, lalu pengirim yang hanya membawa LID tetap ter-resolve jadi nomor `62...` di `m.number`/`mentionedNumber`/`quoted.number` tanpa fetch metadata. Pasangan tidak valid dan konflik ditolak (anti-racun), peta bounded LRU (`maxEntries` default 5000) + TTL, dan `mentionJid(target)`/`mentions([...])` memberi JID mention yang benar. Default mati: tanpa opt-in tidak ada listener dan CubeLens berperilaku seperti sebelumnya.
+Pasangan CubeLens: CubeLens membaca satu pesan, CubeSolver mengingat pasangan identitas antar-pesan. Sekali WhatsApp mengirim pasangan LID + nomor (`participantAlt`/`remoteJidAlt`), pasangan itu dipelajari; pesan berikutnya yang hanya membawa LID tetap ter-resolve ke nomor 62 asli di `m.number`/`m.phone`/`m.mentionedNumber`/`m.quoted.number`. Nomor tidak pernah dikarang — LID yang belum pernah berpasangan tetap fallback ke ID LID.
 
-`rememberMedia` adalah cache recall media berbatas: `sock.yowtech.rememberMedia(true)` lalu `cache.remember(buffer, { id, kind, mimetype })` atau `cache.remember(rawMessage)` (mode descriptor: field kirim ulang disimpan di memori saja, TTL default 1 jam, tidak pernah di-log; `list()`/`stats()` ter-redaksi), dan `cache.recall(id)` mengembalikan salinan + `content()` siap kirim. Cap `maxEntries`/`maxBytes`/`maxEntryBytes` ditegakkan dengan eviction LRU. Tangkap otomatis media masuk hanya dengan `{ auto: true }`; default mati tanpa listener.
+```js
+const sock = makeWASocket({
+  yowtechCompat: {
+    cubeSolver: true,                 // atau { maxEntries, ttlMs }
+    cubeLens: { auto: true, owners: ['6281234567890'] }
+    // alternatif: cubeLens: { auto: true, solver: true }
+  }
+})
+sock.yowtech.cubeSolver.numberFor('123456789012345@lid') // nomor bila sudah dipelajari
+sock.yowtech.cubeSolver.numberFor('123456@lid')
+sock.yowtech.cubeSolver.jidFor('123456@lid')    // JID nomor bila dikenal, LID tetap LID bila tidak
+sock.yowtech.cubeSolver(false)                  // matikan + lepas listener
+```
+
+Default mati: tanpa aktivasi tidak ada listener dan CubeLens berperilaku persis seperti sebelumnya. Instance per-socket, bounded (`maxEntries` default 5000 LRU, `ttlMs` default 30 hari), device suffix dibuang.
+
+### MediaCache / rememberMedia (memori media)
+
+Mengingat media yang pernah dilihat/dikirim supaya bisa dipakai lagi (kirim ulang/quote/unduh) tanpa unduh ulang, termasuk media quoted yang `url`/`directPath`-nya dihapus WhatsApp. Opt-in, per-socket, in-memory saja, bounded nyata: `maxEntries` default 200, `maxBytes` total 64MB, `maxEntryBytes` 16MB, TTL default 1 jam (umur URL media), LRU. Descriptor media (termasuk kredensial unduhan) tidak pernah di-log dan tidak muncul di `stats()`/`list()`.
+
+```js
+const sock = makeWASocket({ yowtechCompat: { mediaCache: true } })
+// media masuk otomatis diingat sebagai descriptor chat:id
+const entry = sock.yowtech.mediaCache.recall(messageId)        // atau recallMedia(chatJid, messageId)
+if (entry) await sock.sendMessage(chatJid, entry.content())
+sock.yowtech.mediaCache(false)                  // matikan + lepas listener
+```
+
+Default mati: tanpa aktivasi tidak ada listener dan tidak ada media yang ditahan di memori.
+
+### deadEvent (matikan trigger event grup)
+
+Saklar global opt-in, default mati. Saat aktif, trigger `group-participants.update` (welcome/goodbye/promote/demote/leave) tidak disampaikan ke listener SC/user, jadi kartu welcome/promote diam dari sumbernya. Konsumen internal library tetap menerima: CubeSolver tetap belajar pasangan LID, AutoLog V2 tetap mencatat, groupMetadataCache dan in-memory store tetap update. Event lain (pesan, reaksi, presence) tidak terpengaruh.
+
+```js
+const sock = makeWASocket({ yowtechCompat: { deadEvent: true } })
+// atau runtime:
+sock.yowtech.deadEvent(true)    // matikan trigger event grup
+sock.yowtech.deadEvent(false)   // hidupkan lagi
+sock.yowtech.deadEvent()        // { active, suppressed }
+```
+
+Tanpa aktivasi, `sock.ev.emit` tidak disentuh sama sekali.
 
 ### AutoLog (`autoLogMessages` + `autoLogMessagesV2Action`)
 

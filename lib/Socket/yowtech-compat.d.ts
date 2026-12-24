@@ -33,9 +33,13 @@ export interface YowtechCompatOptions {
     presenceDiary?: false | { whitelist: string[]; maxEventsPerContact?: number; retentionMs?: number }
     /** CubeLens serializer defaults; true or { auto: true } also enables yowtech.cubelens events. Default false. */
     cubeLens?: boolean | CubeLensOptions
-    /** CubeSolver LID<->phone identity map; CubeLens resolves LID-only senders. Default false. */
+    /** CubeSolver LID<->phone identity map. Default false (opt-in); feeds CubeLens. */
     cubeSolver?: boolean | CubeSolverOptions
-    /** rememberMedia bounded media recall cache; { auto: true } captures descriptors. Default false. */
+    /** MediaCache raw-media memory for quoted/RVO downloads. Default false (opt-in). */
+    mediaCache?: boolean | RememberMediaOptions
+    /** deadEvent: suppress group-participants.update triggers to SC/user listeners. Default false (opt-in); internal consumers (CubeSolver, AutoLog V2, groupMetadataCache, in-memory store) keep receiving. */
+    deadEvent?: boolean
+    /** Alias of mediaCache. Default false (opt-in). */
     rememberMedia?: boolean | RememberMediaOptions
     rateLimitMaxEntries?: number
     /** Opt-in whitelist feature. Default false. */
@@ -146,10 +150,12 @@ export interface YowtechCompat {
     presenceSummary(jid: string): YowtechPresenceSummary
     /** CubeLens: serialize a raw message into a clean Conan-style m. */
     cubeLens(message: any, options?: CubeLensOptions): Promise<CubeLensMessage>
-    /** Start (options/true) or stop (false) CubeSolver. Returns the bounded instance/stats. */
+    /** CubeSolver: enable (true/options), disable (false), or get the identity map; helpers delegate when active. */
     cubeSolver(options?: boolean | CubeSolverOptions): CubeSolver | any | null
-    /** Start (options/true) or stop (false) rememberMedia. Returns the bounded instance/stats. */
-    rememberMedia(options?: boolean | RememberMediaOptions): RememberMedia | any | null
+    /** MediaCache: enable (true/options), disable (false), or get the cache; helpers delegate when active. */
+    mediaCache(options?: boolean | RememberMediaOptions): RememberMedia | any | null
+    /** deadEvent: enable (true), disable (false), or query status (no arg). While active, welcome/goodbye/promote/demote triggers are not delivered to SC/user listeners; internal library consumers keep receiving them. */
+    deadEvent(options?: boolean): { active: boolean; suppressed: number }
     /** Start (options/true) or stop (false) antiDeleteVault. Returns the bounded instance. */
     antiDeleteVault(options?: boolean | Record<string, any>): any
     /** Start (options/true) or stop (false) groupMetadataCache. Returns the bounded instance. */
