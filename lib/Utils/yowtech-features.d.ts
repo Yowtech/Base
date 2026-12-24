@@ -104,16 +104,22 @@ export interface YowtechAuthHealth {
 /** Redacted creds-only health summary (booleans only, no JID/secrets). */
 export declare function describeAuthCreds(authState: any): YowtechAuthHealth
 
+export type YowtechAutoLogScope = 'private' | 'group' | 'status' | 'newsletter' | 'broadcast'
+export declare const AUTO_LOG_SCOPES: YowtechAutoLogScope[]
+export declare function classifyAutoLogScope(remoteJid: string, message?: any): YowtechAutoLogScope
+export declare function autoLogScopePath(basePath: string, scope: YowtechAutoLogScope): string
+
 export interface YowtechAutoLogMessages {
     path: string
+    paths: Record<YowtechAutoLogScope, string>
     maxBytes: number
     log(message: any): boolean
     flush(): Promise<void>
     stop(): Promise<void>
-    stats(): { path: string; maxBytes: number; size: number | null; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
+    stats(): { path: string; paths: Record<YowtechAutoLogScope, string>; maxBytes: number; sizes: Record<string, number | null>; queued: number; written: number; dropped: number; rotations: number; lastError: string | null; stopped: boolean }
 }
 
-/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Rotates at maxBytes (default 5MB), keeping the newest tail. */
+/** Opt-in txt transcript logger, default OFF. Media as [gambar : url]. Scope-separated files next to `path` (messages.private.txt, messages.group.txt, ...); each rings at maxBytes (default 5MB). */
 export declare function createAutoLogMessages(options?: {
     path?: string
     maxBytes?: number
@@ -121,6 +127,39 @@ export declare function createAutoLogMessages(options?: {
     exclude?: string[]
     now?: () => number
 }): YowtechAutoLogMessages
+
+export type YowtechAutoLogAction = 'message' | 'reaction' | 'edit' | 'delete' | 'poll-vote' | 'presence' | 'group-participants' | 'newsletter-reaction'
+
+export interface YowtechAutoLogMessagesV2Action {
+    dir: string
+    paths: Record<YowtechAutoLogScope, string>
+    maxBytes: number
+    handleMessage(message: any): boolean
+    handleReaction(entries: any[]): boolean
+    handleUpdate(updates: any[]): boolean
+    handleDelete(event: any): boolean
+    handlePresence(event: any): boolean
+    handleGroupParticipants(event: any): boolean
+    handleNewsletterReaction(event: any): boolean
+    flush(): Promise<void>
+    stop(): Promise<void>
+    stats(): { dir: string; paths: Record<YowtechAutoLogScope, string>; maxBytes: number; sizes: Record<string, number | null>; queued: number; written: number; dropped: number; byAction: Record<string, number>; rotations: number; lastError: string | null; stopped: boolean }
+}
+
+/** Opt-in per-action logger, default OFF. Scope-separated files under `dir` (private.txt, group.txt, status.txt, newsletter.txt, broadcast.txt); each rings at maxBytes (default 5MB). */
+export declare function createAutoLogMessagesV2Action(options?: {
+    dir?: string
+    maxBytes?: number
+    flushMs?: number
+    exclude?: string[]
+    actions?: YowtechAutoLogAction[]
+    now?: () => number
+}): YowtechAutoLogMessagesV2Action
+
+export declare function formatAutoLogActionLine(entry: {
+    action: string; scope: string; chatJid?: string; senderJid?: string
+    messageId?: string | null; pushName?: string | null; detail?: string; at?: number
+}, now?: () => number): string
 
 export declare function formatAutoLogLine(message: any, now?: () => number): string
 

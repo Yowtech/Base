@@ -1,6 +1,8 @@
 import type {
     YowtechAuthHealth,
     YowtechAutoLogMessages,
+    YowtechAutoLogMessagesV2Action,
+    YowtechAutoLogAction,
     YowtechDisconnectInfo,
     YowtechHandlerResult,
     YowtechMessageStore,
@@ -20,6 +22,8 @@ export interface YowtechCompatOptions {
     messageStore?: boolean | { maxPerChat?: number; maxChats?: number; ttlMs?: number }
     /** Opt-in txt transcript log. Default false (records chats to disk). */
     autoLogMessages?: boolean | { path?: string; maxBytes?: number; flushMs?: number; exclude?: string[] }
+    /** Opt-in per-action log, scope-separated files. Default false. */
+    autoLogMessagesV2Action?: boolean | { dir?: string; maxBytes?: number; flushMs?: number; exclude?: string[]; actions?: YowtechAutoLogAction[] }
     /** Opt-in whitelist-only silent View Once saver. Default false. */
     viewOnceAuto?: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }
     /** Opt-in whitelist-only presence diary. Default false. */
@@ -123,6 +127,8 @@ export interface YowtechCompat {
     getMessage(key: { remoteJid: string; id: string }): any
     /** Start (options/true) or stop (false) the txt transcript log. */
     autoLogMessages(options?: boolean | { path?: string; maxBytes?: number; flushMs?: number; exclude?: string[] }): YowtechAutoLogMessages | Promise<any> | null
+    /** Start (options/true) or stop (false) the per-action scope-separated log. */
+    autoLogMessagesV2Action(options?: boolean | { dir?: string; maxBytes?: number; flushMs?: number; exclude?: string[]; actions?: YowtechAutoLogAction[] }): YowtechAutoLogMessagesV2Action | Promise<any> | null
     /** Start (options with whitelist) or stop (false) the silent View Once saver. Emits yowtech.viewonce on save. */
     viewOnceAuto(options: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }): YowtechViewOnceAuto | Promise<any> | null
     /** Start (options with whitelist) or stop (false) the presence diary. */
