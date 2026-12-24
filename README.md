@@ -140,15 +140,15 @@ sock.yowtech.cubeSolver(false)                  // matikan + lepas listener
 
 Default mati: tanpa aktivasi tidak ada listener dan CubeLens berperilaku persis seperti sebelumnya. Instance per-socket, bounded (`maxEntries` default 5000 LRU, `ttlMs` default 30 hari), device suffix dibuang.
 
-### MediaCache (memori media mentah)
+### MediaCache / rememberMedia (memori media)
 
-Mengingat media masuk bentuk aslinya supaya unduhan quoted/view-once tetap bisa jalan walau WhatsApp menghapus `url`/`directPath` dari `quotedMessage`. Opt-in, per-socket (bukan global), bounded (default 300 entri / TTL 24 jam, seperti Conan), thumbnail berat dibuang, kunci chat+id termasuk bentuk alt JID (LID/nomor).
+Mengingat media yang pernah dilihat/dikirim supaya bisa dipakai lagi (kirim ulang/quote/unduh) tanpa unduh ulang, termasuk media quoted yang `url`/`directPath`-nya dihapus WhatsApp. Opt-in, per-socket, in-memory saja, bounded nyata: `maxEntries` default 200, `maxBytes` total 64MB, `maxEntryBytes` 16MB, TTL default 1 jam (umur URL media), LRU. Descriptor media (termasuk kredensial unduhan) tidak pernah di-log dan tidak muncul di `stats()`/`list()`.
 
 ```js
 const sock = makeWASocket({ yowtechCompat: { mediaCache: true } })
-// media masuk otomatis diingat; saat reply/quoted:
-const entry = sock.yowtech.mediaCache.recall(chatJid, stanzaId, altChatJid)
-if (entry) { /* entry.message siap diunduh, entry.viewOnce */ }
+// media masuk otomatis diingat sebagai descriptor chat:id
+const entry = sock.yowtech.mediaCache.recall(messageId)        // atau recallMedia(chatJid, messageId)
+if (entry) await sock.sendMessage(chatJid, entry.content())
 sock.yowtech.mediaCache(false)                  // matikan + lepas listener
 ```
 
