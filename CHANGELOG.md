@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Sistem opt-in `cubeLens`: serializer gaya Conan di library, `sock.yowtech.cubeLens(message)` menghasilkan `m` (chat/sender/isGroup/text/body/quoted/type/mtype/mentionedJid/command/media flags) tanpa base bot membawa serializer sendiri. Murni dan sinkron, default tidak memasang listener apa pun, pesan asli tidak diubah, helper download/reply/react hanya jalan saat dipanggil eksplisit.
+- AutoLog: `autoLogScopePath` kini mengembalikan direktori scope layout per-ID (`logs/messages/group`), bukan file layout lama `messages.group.txt`; listener `autoLogMessages`/`autoLogMessagesV2Action` hanya terpasang saat opt-in aktif dan dilepas saat dimatikan (default OFF = nol listener autolog).
+- MediaSizeGuard (dokumentasi): pengecualian unggahan internal `sendMessage` dinyatakan eksplisit di README — jalur itu tidak tercakup batas guard, hanya cap bawaan library.
+
 - Sistem opt-in `mediaSizeGuard`: gerbang ukuran media download/upload, default mati. Perlindungan unduhan hanya lewat `guard.download(...)` dan `sock.downloadMediaMessage` yang terbungkus; ekspor standalone `downloadMediaMessage` tidak tercakup batas guard. Mode stream diputus penghitung byte saat melewati batas (deklarasi kecil yang bohong tertahan), deklarasi hilang/invalid dan plain Long ditangani strict, unggahan fail-closed bila ukuran tidak bisa dipastikan.
 - Sistem opt-in `stanzaSizeMonitor`: pengamat ukuran stanza dua arah, default mati, hanya logging ringkas tanpa isi stanza dan tidak memblokir. Frame masuk mentah diukur persis dari `byteLength` lewat event `message` socket (terikat ulang saat reconnect), stanza keluar diestimasi early-exit dengan angka batas bawah yang jujur.
 - Sistem opt-in `autoLogMessagesV2Action` dan revisi `autoLogMessages`: log dipisah per scope dan per ID chat (tiap grup/private file sendiri), bounded, default mati; file log lama yang tercampur tidak dipindah/dibaca/ditulis lagi, dan semantik `path` v1 kini base path.

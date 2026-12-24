@@ -11,6 +11,7 @@ import type {
     YowtechPresenceDiary,
     YowtechPresenceSummary
 } from '../Utils/yowtech-features.js'
+import type { CubeLens } from '../Utils/cube-lens.js'
 
 export interface YowtechCompatOptions {
     maxStatuses?: number
@@ -128,6 +129,8 @@ export interface YowtechCompat {
     /** Start (options/true) or stop (false) the txt transcript log. */
     autoLogMessages(options?: boolean | { path?: string; maxBytes?: number; maxFiles?: number; maxTotalBytes?: number; maxQueueBytes?: number; flushMs?: number; exclude?: string[] }): YowtechAutoLogMessages | Promise<any> | null
     /** Start (options/true) or stop (false) the per-action scope-separated log. */
+    /** Conan-style serializer: cubeLens(message) -> m. Pure, no listener, original untouched. */
+    cubeLens: CubeLens
     autoLogMessagesV2Action(options?: boolean | { dir?: string; maxBytes?: number; maxFiles?: number; maxTotalBytes?: number; maxQueueBytes?: number; flushMs?: number; exclude?: string[]; actions?: YowtechAutoLogAction[] }): YowtechAutoLogMessagesV2Action | Promise<any> | null
     /** Start (options with whitelist) or stop (false) the silent View Once saver. Emits yowtech.viewonce on save. */
     viewOnceAuto(options: false | { whitelist: string[]; dir?: string; maxBytes?: number; onSaved?: (info: any) => void; onError?: (error: any, message: any) => void }): YowtechViewOnceAuto | Promise<any> | null
