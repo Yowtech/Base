@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- AiRich composer opt-in `sock.yowtech.aiRich` (text/code/table/product/post/reels/sources/suggestions, reel carousel submessage type 9) dan parser markdown subset `:::post`/`:::reels`; default mati, URL media wajib https publik.
+- Capture AiRich masuk opt-in `aiRichCapture`: bounded, redaksi token/secret, lokal saja.
+- Username socket opt-in `username()`: check/set/delete/PIN/findByUsername, fail-closed sampai query_id MEX terverifikasi diberikan.
+- HD profile picture opt-in `hdProfilePicture`: byte asli JPEG/PNG tanpa crop/resize lewat IQ w:profile:picture.
+- Auth store adapter opsional Redis/Postgres/MySQL/Mongo (KV) tanpa dependency wajib; driver diimpor dinamis dan error jelas bila belum terpasang.
+- Sticker pipeline opt-in `stickerPipeline`: deteksi WebP/Lottie, builder Lottie, stiker bersuara lewat stickerAudio.
+- Scheduler persisten opt-in + `broadcastPaced` rate limiter; file job mode 0600, tulis atomik.
+- Auto-reject call opt-in `autoRejectCall` dengan allowlist.
+- HTML app builder opt-in `htmlApp`: sanitasi ketat (script/handler/URL javascript dibuang) + fallback teks. PERINGATAN: permukaan keamanan besar, default mati, jangan aktifkan untuk HTML tak tepercaya.
+- Native flow opt-in `nativeFlow`: reply/URL/copy/call button, list single_select, carousel; tanpa OTP/payment.
+- Audit exec: satu-satunya spawn adalah ffmpeg extractVideoThumb dengan arg-array, path/seek/dimensi divalidasi, protocol whitelist file; tidak ada shell injection ditemukan.
+
 - Sistem opt-in `stickerAudio`: stiker bersuara lewat pesan induk `stickerMessage` + anak audio `associatedChildMessage` dengan `messageAssociation` tipe `STICKER_ANNOTATION` (11), mengikuti pola asosiasi album/image-poll; kedua media diunggah terenkripsi sebelum relay. API `sock.yowtech.stickerAudio(chat, stickerBuffer, audioBuffer, options?)`, default mati — aktifkan lewat `yowtechCompat: { stickerAudio: true }` atau `sock.yowtech.stickerAudio.enable(true)`, pemanggilan saat mati melempar error.
 - Sistem opt-in `normalizeAnimatedSticker(buffer, { maxBytes, maxDuration })`: normalisasi stiker animasi ke 512x512 WebP muat `maxBytes` (default 500KB) dan `maxDuration` ms (default 10000) memakai ekstraksi frame per halaman `sharp` + encode WebP animasi, tanpa ffmpeg; kualitas/frame-rate diturunkan iteratif, frame/durasi dibatasi, dan sidecar frame pertama tetap terpasang saat hasil normalisasi diunggah.
 

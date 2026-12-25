@@ -530,3 +530,19 @@ await sock.sendMessage(jid, content)
 ```
 
 Id preset/stock tema adalah id opak WhatsApp dari pemanggil. Album (`{ album: [...] }`) kini divalidasi penuh sebelum parent di-relay. Penerimaan/tampilan di klien WhatsApp tidak diuji oleh tes lokal.
+
+
+### Wave-3 opt-in systems (default OFF)
+
+Aktifkan per sistem lewat `yowtechCompat: { aiRich: true, aiRichCapture: true, username: true, hdProfilePicture: true, stickerPipeline: true, scheduler: { file: 'jobs.json' }, autoRejectCall: true, htmlApp: true, nativeFlow: true }` atau runtime `sock.yowtech.wave3.enable('aiRich')`. Pemanggilan saat mati melempar error.
+
+- `sock.yowtech.aiRich.send(jid, blocks)` / `sendMarkdown(jid, text)`: composer AiRich text/code/table/product/post/reels/sources/suggestions; media wajib URL https publik.
+- `sock.yowtech.aiRichCapture`: capture payload AiRich masuk, bounded, token/secret teredaksi, lokal saja.
+- `sock.yowtech.username()`: check/set/delete/PIN/findByUsername; fail-closed sampai `queryIds` MEX terverifikasi diberikan.
+- `sock.yowtech.hdProfilePicture(jid, buffer)`: foto profil byte asli tanpa crop.
+- Auth store: `useRedisAuthState`/`usePostgresAuthState`/`useMysqlAuthState`/`useMongoKvAuthState` + `loadAuthDriver`; driver opsional, install manual.
+- `sock.yowtech.stickerPipeline`: deteksi WebP/Lottie, builder Lottie, sound sticker lewat stickerAudio.
+- `sock.yowtech.scheduler()` + `broadcastPaced(targets, send, { delayMs })`: job persisten dan pacing broadcast.
+- `sock.yowtech.autoRejectCall`: tolak panggilan masuk otomatis dengan allowlist.
+- `sock.yowtech.htmlApp.build(html)`: builder HTML tersanitasi + fallback teks. **Peringatan keamanan:** HTML di bubble adalah permukaan serangan; default mati, jangan render HTML tak tepercaya.
+- `sock.yowtech.nativeFlow.send(jid, { text, buttons, list, cards })`: reply/URL/copy/call, list, carousel; tanpa OTP/payment.
