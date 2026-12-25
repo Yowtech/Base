@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.2-cv — 26 Desember 2026
 
 - AiRich composer opt-in `sock.yowtech.aiRich` (text/code/table/product/post/reels/sources/suggestions, reel carousel submessage type 9) dan parser markdown subset `:::post`/`:::reels`; default mati, URL media wajib https publik.
 - Capture AiRich masuk opt-in `aiRichCapture`: bounded, redaksi token/secret, lokal saja.
