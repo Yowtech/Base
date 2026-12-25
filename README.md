@@ -3,10 +3,10 @@
 Library klien WhatsApp Web milik Yowtech, dengan adapter auth state opsional, helper newsletter/JID, namespace API `sock.yowtech`, ImagePoll, dan builder Rich UI eksperimental. Ini bukan SDK resmi WhatsApp/Meta dan tidak berafiliasi dengan WhatsApp atau Meta.
 
 [![npm version](https://img.shields.io/npm/v/yowtech)](https://www.npmjs.com/package/yowtech)
-[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Rilis terbaru: `2.1.0-cv` (dist-tag `latest`)
+## Rilis terbaru: `2.2.2-mv` (install eksplisit `yowtech@2.2.2-mv`; dist-tag `latest` masih `2.2.1-cv`)
 
 Perubahan terbaru:
 
@@ -22,7 +22,7 @@ Rincian perubahan tersedia di [CHANGELOG.md](CHANGELOG.md).
 
 ## Persyaratan
 
-- Node.js **20 atau lebih baru**.
+- Node.js **22.5 atau lebih baru**.
 - Akun WhatsApp yang dapat dipasangkan ke WhatsApp Web.
 - Penggunaan mengikuti ketentuan WhatsApp dan hukum setempat. Hindari pengiriman massal yang tidak diminta; pembatasan akun tetap ditentukan oleh WhatsApp.
 
