@@ -1,4 +1,6 @@
-export declare function buildAiRichPayload(blocks: any[], options?: { provider?: string }): any;
+export declare function buildAiRichPayload(blocks: any[], options?: { provider?: string; direct?: boolean; unifiedEncoding?: 'base64' | 'json'; responseId?: string; extraSections?: any[]; extraSubmessages?: any[] }): any;
+export declare function createAiRichBuilder(options?: Record<string, any>): any;
+export declare function decodeAIRich(message: any): any;
 export declare function parseRichMarkdown(text: string): any[];
 export declare function redactRich(value: any, depth?: number): any;
 export declare function createAiRichCapture(options?: { maxEntries?: number }): any;

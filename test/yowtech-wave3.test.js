@@ -27,7 +27,7 @@ test('aiRich composer: text/code/table/product/post/reels/sources/suggestions', 
         { type: 'suggestions', items: ['lagi'] }]);
     assert.deepEqual(types(p), ['GenAIMarkdownTextUXPrimitive', 'GenAICodeUXPrimitive',
         'GenATableUXPrimitive', 'GenAIProductItemCardPrimitive', 'GenAIPostPrimitive',
-        'GenAIReelPrimitive', 'GenAIMarkdownTextUXPrimitive', 'GenAIMarkdownTextUXPrimitive']);
+        'GenAIReelPrimitive', 'GenAIMarkdownTextUXPrimitive', 'GenAIFollowUpSuggestionPillPrimitive']);
     const subs = p.botForwardedMessage.message.richResponseMessage.submessages;
     const reelSub = subs.find(s => s.messageType === 9);
     assert.equal(reelSub.contentItemsMetadata.itemsMetadata[0].reelItem.videoUrl, 'https://example.com/v.mp4');

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- AiRich sources: block `sources` dan citation inline kini metadata asli `richResponseSourcesMetadata.sources[]` + `GenAISearchCitationItem`, bukan teks markdown; URL kosong error tanpa fallback vendor.
+- AiRich suggestions: pill `GenAIFollowUpSuggestionPillPrimitive` di layout ActionRow, bukan teks markdown.
+- AiRich envelope: `botMetadata.botResponseId` kini sama dengan unified `response_id`.
+- AiRich capture: `decodeAIRich`/`aiRichCapture.parse` mem-parse wrapped+direct, unified JSON/base64, unknown primitive tetap raw, flatten teks, redaksi secret, URL incoming tidak di-fetch.
+- AiRich primitive baru: image `GenAIImagePrimitive`+MediaItem, video `GenAIImaginePrimitive` ANIMATE, tip/footer `GenAIMetadataTextPrimitive`, latex composer, widget 3P, footerAction.
+- AiRich layout baru: VStack, Grid, ActionRow selain Single/HScroll.
+- AiRich field dilengkapi: product `price_display_string/description/retailer_id/thumbnail{mime,width,height}`, post caption/subtitle/likes/comments/shares/source/url.
+- AiRich reels/post: hardcode `is_verified`/counts/source dihapus, hanya diisi bila caller memberikan.
+- AiRich markdown diperluas: `:::suggest/tip/footer/video/product/image`, fenced code, tabel markdown, gambar inline, link, citation `[](url)`, latex `$$...$$`.
+- AiRich eksperimen opt-in: `direct:true` field 97 tanpa wrapper dan `unifiedEncoding:'json'|'base64'`; default tetap wrapped base64, render belum terbukti panel.
+- AiRich live-edit builder opt-in: `createAiRichBuilder` add/addSection/addSubmessage/insertAt/replace/send/sendEdit, image status GENERATING.
 - Buttons: `buttonsMessage` mentah yang membawa `locationMessage` diteruskan apa adanya, tidak lagi throw Invalid media type; bentuk buttons lain tetap perilaku sebelumnya.
 - Interactive: `options.contextInfo` disalin utuh ke `interactiveMessage.contextInfo` (mention/quoted/newsletter tidak hilang), digabung di atas contextInfo konten.
 

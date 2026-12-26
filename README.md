@@ -541,8 +541,10 @@ Id preset/stock tema adalah id opak WhatsApp dari pemanggil. Album (`{ album: [.
 
 Aktifkan per sistem lewat `yowtechCompat: { aiRich: true, aiRichCapture: true, username: true, hdProfilePicture: true, stickerPipeline: true, scheduler: { file: 'jobs.json' }, autoRejectCall: true, htmlApp: true, nativeFlow: true }` atau runtime `sock.yowtech.wave3.enable('aiRich')`. Pemanggilan saat mati melempar error.
 
-- `sock.yowtech.aiRich.send(jid, blocks)` / `sendMarkdown(jid, text)`: composer AiRich text/code/table/product/post/reels/sources/suggestions; media wajib URL https publik.
-- `sock.yowtech.aiRichCapture`: capture payload AiRich masuk, bounded, token/secret teredaksi, lokal saja.
+- `sock.yowtech.aiRich.send(jid, blocks, options?)` / `sendMarkdown(jid, text, options?)`: composer AiRich text/code/table/product/post/reels/image/video/tip/footer/latex/widget/footerAction/sources/suggestions, layout Single/HScroll/VStack/Grid/ActionRow; sources jadi `richResponseSourcesMetadata.sources[]` + citation asli, suggestions jadi pill ActionRow, `botResponseId` sama dengan `response_id`; media wajib URL https publik, data URI ditolak, verified/counts reels-post hanya dari caller.
+- `sock.yowtech.aiRich.builder(options?)`: live-edit builder `add/addSection/addSubmessage/insertAt/replace/send/sendEdit`; image `status:'GENERATING'` didukung.
+- Opsi eksperimen AiRich (opt-in, bukan default): `direct:true` mengirim `richResponseMessage` top-level field 97 tanpa wrapper, `unifiedEncoding:'json'` mengganti base64; render WhatsApp asli belum terbukti panel.
+- `sock.yowtech.aiRichCapture`: capture payload AiRich masuk bounded + `parse(message)`/`aiRich.decode(message)` (wrapped/direct, unified JSON/base64, unknown primitive raw, flatten teks), token/secret teredaksi, URL incoming tidak di-fetch, lokal saja.
 - `sock.yowtech.username()`: check/set/delete/PIN/findByUsername; fail-closed sampai `queryIds` MEX terverifikasi diberikan.
 - `sock.yowtech.hdProfilePicture(jid, buffer)`: foto profil byte asli tanpa crop.
 - Auth store: `useRedisAuthState`/`usePostgresAuthState`/`useMysqlAuthState`/`useMongoKvAuthState` + `loadAuthDriver`; driver opsional, install manual.
