@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Buttons: `buttonsMessage` mentah yang membawa `locationMessage` diteruskan apa adanya, tidak lagi throw Invalid media type; bentuk buttons lain tetap perilaku sebelumnya.
+- Interactive: `options.contextInfo` disalin utuh ke `interactiveMessage.contextInfo` (mention/quoted/newsletter tidak hilang), digabung di atas contextInfo konten.
+
 ## 2.2.2-cv — 26 Desember 2026
 
 - AiRich composer opt-in `sock.yowtech.aiRich` (text/code/table/product/post/reels/sources/suggestions, reel carousel submessage type 9) dan parser markdown subset `:::post`/`:::reels`; default mati, URL media wajib https publik.

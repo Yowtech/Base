@@ -18,6 +18,11 @@ Perubahan terbaru:
 - CI dan workflow publish membangun serta menguji artefak dari commit yang sama.
 - Format Rich UI/ImagePoll tetap eksperimental dan bergantung dukungan server/klien WhatsApp; validasi pada staging sebelum produksi.
 
+Belum rilis (Unreleased):
+
+- Buttons: `buttonsMessage` mentah ber-`locationMessage` diteruskan apa adanya.
+- Interactive: `options.contextInfo` disalin utuh ke `interactiveMessage` (mention/quoted/newsletter aman).
+
 Rincian perubahan tersedia di [CHANGELOG.md](CHANGELOG.md).
 
 ## Persyaratan
