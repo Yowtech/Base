@@ -70,5 +70,8 @@ export interface StickerAudioSystem {
     readonly enabled: boolean
 }
 
+export declare function isAudioStickerContent(content: any): boolean
+export declare function assertAudioStickerContent(content: any): Record<string, any>
+
 /** Per-socket sticker-audio system; disabled until enable(true). */
 export declare function createStickerAudio(sock: any): StickerAudioSystem
