@@ -16,6 +16,8 @@ export function addTransactionCapability(state: any, logger: any, { maxCommitRet
     get: (type: any, ids: any) => Promise<any>;
     set: (data: any) => Promise<void>;
     isInTransaction: () => boolean;
+    onTransactionCommit: (fn: () => any) => boolean;
+    onTransactionRollback: (fn: () => any) => boolean;
     transaction: (work: any, key: any) => Promise<any>;
 };
 export function assertMeId(creds: any): any;

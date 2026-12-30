@@ -4,7 +4,7 @@ export declare function decodeAIRich(message: any): any;
 export declare function parseRichMarkdown(text: string): any[];
 export declare function redactRich(value: any, depth?: number): any;
 export declare function createAiRichCapture(options?: { maxEntries?: number }): any;
-export declare function createUsernameApi(sock: any, options?: { queryIds?: Record<string, string> }): any;
+export declare function createUsernameApi(sock: any, options?: { queryIds?: Record<string, string>; usync?: boolean }): any;
 export declare function hdProfilePicture(sock: any, jid: string | undefined, buffer: Buffer, options?: { maxBytes?: number }): Promise<any>;
 export declare function loadAuthDriver(kind: 'redis' | 'postgres' | 'mysql' | 'mongo'): Promise<any>;
 export declare function createKvAuthState(store: any, options: any): Promise<any>;

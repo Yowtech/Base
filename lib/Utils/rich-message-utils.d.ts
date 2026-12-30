@@ -6,6 +6,7 @@ export function toUnified(submessages: any, uuid: any): {
     response_id: any;
     sections: any;
 };
+export function buildGenAIPostPrimitive(post: any): Record<string, any>;
 export function prepareRichResponseMessage(content: any): {
     messageContextInfo: {
         botMetadata: {

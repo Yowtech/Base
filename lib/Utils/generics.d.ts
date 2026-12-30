@@ -31,6 +31,12 @@ export function delayCancellable(ms: any): {
 export function generateMessageIDV2(userId: any): string;
 export function generateMessageID(): string;
 export function bindWaitForConnectionUpdate(ev: any): (check: any, timeoutMs: any) => Promise<void>;
+export function compareWaWebVersions(a: any, b: any): number | null;
+export function resolveMonotonicWaWebVersion(fetched: any, floor?: number[]): {
+    version: number[];
+    isLatest: boolean;
+    clamped: boolean;
+};
 export function fetchLatestBaileysVersion(options?: {}): Promise<{
     version: number[];
     isLatest: boolean;
